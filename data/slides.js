@@ -6,7 +6,7 @@ const Y = (px) => (px / 834) * 100 + "%";
 const core = (o = {}) => ({ id: "core", x: 0.5, y: 0.55, sx: 0.42, sy: 0.42, k: 0, i: 0.75, cap: 0.6, breath: 1, ...o });
 
 // 왼쪽 정렬 제목 (위: 작은 상태 줄, 아래: 큰 문장)
-const H = (t, sub, size = "t-l") => `<div class="a" style="left:${X(121)};top:${Y(170)};width:min(46vw,520px)">${sub ? `<p class="t-xs" style="margin-bottom:10px">${sub}</p>` : ""}<p class="${size}">${t}</p></div>`;
+const H = (t, sub, size = "t-l", extra = "", width = "min(46vw,520px)", foot = "", footStyle = "") => `<div class="a${extra ? " " + extra : ""}" style="left:${X(121)};top:${Y(170)};width:${width}">${sub ? `<p class="t-xs" style="margin-bottom:10px">${sub}</p>` : ""}<p class="${size}">${t}</p>${foot ? `<p class="t-xs foot"${footStyle ? ` style="${footStyle}"` : ""}>${foot}</p>` : ""}</div>`;
 // 방금 읽은 메모 / 사람들이 보는 곳 카드
 const CARD = (x, y, label, text, dx = 0, dy = 0) => `<div class="ncap" style="left:${X(x)};top:${Y(y)}${dx || dy ? `;transform:translate(${dx}px,${dy}px)` : ""}"><em>${label}</em><button class="pill ghost">${text}</button></div>`;
 
@@ -52,41 +52,40 @@ export const SLIDES = [
   { part: 2, label: "Pushed", status: "Upper arm", horizon: 1, soft: 0.7, blob: { x: 0.5, y: 0.8, r: 1.9, m: 0 },
     pulse: { p: 7.7, a: 0.3, v: 0 }, ring: { w: 0.11, s: 0.9 },
     L: [],
-    html: `${H("Okay, backing off.", "Upper arm")}` },
+    html: `${H("Okay, backing off.", "Upper arm", "t-l", "pair")}` },
 
   // 읽고 따라보기: 로봇이 읽는 곳과 사람들이 모인 곳
   { part: 2, label: "Follow", status: "Look around", horizon: 0.55, line: 1, soft: 0.15, blob: { x: 0.5, y: 0.84, r: 6, m: 0 },
     pulse: { p: 6.0, a: 0.3, v: 0 }, ring: { w: 0.075, s: 0.95 },
-    L: [{ id: "people", x: 0.72, y: 0.55, sx: 0.2, sy: 0.16, k: 1, i: 0.7 }],
+    L: [{ id: "people", x: 0.72, y: 0.55, sx: 0.34, sy: 0.34, k: 1, i: 0.7 }],
     html: `${H("Looking at the right", "9 of 9 read")}
-      ${CARD(860, 470, "Where you're looking · Middle right", "3 people here")}` },
+      ${CARD(860, 470, "Where you're looking · Middle right", "3 people here", 0, -50)}` },
 
   // 놓친 메모: Reading과 같은 배경, 메모 카드가 위에서 내려온다
   { part: 2, label: "Missed", status: "Bring back", blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
     pulse: { p: 5.9, a: 0.3, v: 0 }, ring: { w: 0.13, s: 1 }, L: [],
-    html: `${H("‘Reading reviews’ hasn’t been seen in a while.", "Lighting up ‘Reading reviews’")}
-      <div class="memo" style="left:auto;right:${X(260)};top:${Y(330)}"><span>Reading reviews</span></div>` },
+    html: `${H("<span class=\"ln\">‘Reading reviews’ hasn’t</span><br>been seen in a while.", "Lighting up ‘Reading reviews’", "t-l", "break", "min(78vw,860px)", "Brought out 3 notes that were missed in grouping.")}
+      <div class="float float-pills"><button class="pill ghost" style="left:76%;top:38%">Reading reviews</button><button class="pill ghost" style="left:60%;top:54%">Checking the weather app</button><button class="pill ghost" style="left:78%;top:70%">Time spent getting lost</button></div>` },
 
   { part: 2, label: "Offer", status: "Bring back", blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
     pulse: { p: 5.9, a: 0.4, v: 0 }, ring: { w: 0.13, s: 1 }, L: [],
-    html: `${H("‘Reading reviews’ hasn’t been seen in a while.", "Holding it out")}
-      <div class="memo" style="left:auto;right:${X(260)};top:${Y(330)}"><span>Reading reviews</span></div>
-      <div class="row left" style="left:${X(121)};top:${Y(330)}"><button class="pill ghost" data-go="+1">I'll take it</button><button class="pill ghost" data-go="+1">Not now</button></div>` },
+    html: `${H("<span class=\"ln\">‘Reading reviews’ hasn’t</span><br>been seen in a while.", "Holding it out", "t-l", "break", "min(78vw,860px)")}
+      <div class="row left" style="left:${X(121)};top:${Y(330)};transform:translateY(calc(-50% + 30px))"><button class="pill ghost" data-go="+1">I'll take it</button><button class="pill ghost" data-go="+1">Not now</button></div>` },
 
   // 묶기: 블롭이 두 묶음으로
   { part: 2, label: "Group", status: "Group", blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
     pulse: { p: 5.6, a: 0.35, v: 0 }, ring: { w: 0.12, s: 1 }, L: [],
-    html: `${H("Rest in Seoul, 2030", "")}
+    html: `${H("Rest in Seoul, 2030", "", "t-l", "", "min(46vw,520px)", "Summarized groups of memo in this session", "margin-top:10px")}
       <div class="row left" style="left:${X(121)};top:${Y(330)}"><button class="pill">Waiting can be rest<em class="cnt">3</em></button><button class="pill">Rest on the move<em class="cnt">4</em></button></div>` },
 
   { part: 2, label: "Ask", status: "Group", blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
     pulse: { p: 5.0, a: 0.4, v: 0 }, ring: { w: 0.13, s: 1 }, L: [],
-    html: `${H("Is ‘Checking the weather app’ closer to Waiting can be rest or Rest on the move?", "No rush, I'll wait")}
+    html: `${H("<span class=\"ln\">Is ‘Checking the weather app’</span><br><span class=\"ln\">closer to Waiting can be rest or Rest on the move?</span>", "No rush, I'll wait", "t-l", "break", "min(92vw,1000px)")}
       <div class="row left" style="left:${X(121)};top:${Y(420)}"><button class="pill ghost" data-go="+1">Waiting can be rest</button><button class="pill ghost" data-go="+1">Rest on the move</button><button class="pill ghost alt" data-go="+1">Move it on the board</button></div>` },
 
   { part: 2, label: "Answered", status: "Group", blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
     pulse: { p: 5.6, a: 0.35, v: 0 }, ring: { w: 0.12, s: 1 }, L: [],
-    html: `${H("Okay, ‘Checking the weather app’ is with Rest on the move.", "")}` },
+    html: `${H("<span class=\"ln\">Okay, ‘Checking the weather app’</span><br>is with Rest on the move.", "", "t-l", "break", "min(88vw,960px)")}` },
 
   // 사람이 방향을 준다 → 그 순서대로 다시 본다
   { part: 2, label: "Heard", status: "Listening", listening: true, intro: "heard", blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
@@ -102,12 +101,11 @@ export const SLIDES = [
   { part: 2, label: "On hold", status: "Group", blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
     pulse: { p: 5.9, a: 0.3, v: 0 }, ring: { w: 0.13, s: 1 }, L: [],
     html: `${H("‘Time spent getting lost’ has been waiting on hold.", "Picking up ‘Time spent getting lost’ from the hold pile")}
-      <div class="memo" style="left:auto;right:${X(260)};top:${Y(330)}"><span>Time spent getting lost</span></div>` },
+      <div class="float float-pills"><button class="pill ghost hold" style="left:72%;top:calc(42% + 70px)">Time spent getting lost</button></div>` },
 
   { part: 2, label: "Place", status: "Group", blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
     pulse: { p: 5.0, a: 0.4, v: 0 }, ring: { w: 0.13, s: 1 }, L: [],
     html: `${H("Where does ‘Time spent getting lost’ go now?", "No rush, I'll wait")}
-      <div class="memo" style="left:auto;right:${X(260)};top:${Y(330)}"><span>Time spent getting lost</span></div>
       <div class="row left" style="left:${X(121)};top:${Y(400)}"><button class="pill ghost" data-go="+1">Waiting can be rest</button><button class="pill ghost" data-go="+1">Rest on the move</button><button class="pill ghost" data-go="+1">Keep it on hold</button></div>` },
 
   { part: 2, label: "Placed", status: "Group", blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
