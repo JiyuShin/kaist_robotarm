@@ -1,0 +1,837 @@
+{
+  "version": "0.2",
+  "meta": {
+    "id": "rest-in-seoul",
+    "title": "Rest in Seoul, 2030",
+    "topic": "Rest in Seoul, 2030",
+    "context": "Swap test. Shorter, 5 stages (no next round), bring-back uses the ring light instead of reprinting.",
+    "participants": 4,
+    "durationSec": 120,
+    "options": {
+      "bringBackMethod": "highlight"
+    }
+  },
+  "board": {
+    "widthMm": 2000,
+    "heightMm": 1200,
+    "arms": [
+      {
+        "id": "upper",
+        "rail": "top",
+        "yRange": [
+          0,
+          600
+        ],
+        "home": {
+          "x": 0,
+          "y": 300
+        }
+      },
+      {
+        "id": "lower",
+        "rail": "bottom",
+        "yRange": [
+          600,
+          1200
+        ],
+        "home": {
+          "x": 0,
+          "y": 900
+        }
+      }
+    ],
+    "note": "교체 테스트용으로 보드 폭을 일부러 다르게 했다",
+    "holdArea": {
+      "x": 1720,
+      "y": 780,
+      "w": 280,
+      "h": 420,
+      "note": "보류함"
+    }
+  },
+  "robot": {
+    "moveMmPerSec": 250,
+    "readSec": 1.5,
+    "printSec": 8,
+    "rollSec": 4,
+    "holdSecDefault": 6,
+    "homeSec": 5,
+    "failChance": 0.15,
+    "note": "MockRobot이 쓰는 시간 값. 실제 KAIST 측정값이 오면 이것만 바꾼다"
+  },
+  "aiDelay": {
+    "minSec": 0.5,
+    "maxSec": 2,
+    "timeoutChance": 0.1
+  },
+  "stages": [
+    {
+      "id": "start",
+      "expectedAt": 0
+    },
+    {
+      "id": "write",
+      "expectedAt": 5
+    },
+    {
+      "id": "follow",
+      "expectedAt": 58
+    },
+    {
+      "id": "bringBack",
+      "expectedAt": 72
+    },
+    {
+      "id": "synthesis",
+      "expectedAt": 90
+    }
+  ],
+  "copy": {
+    "stages": {
+      "start": "Start",
+      "write": "Write",
+      "follow": "Look around",
+      "bringBack": "Bring back",
+      "synthesis": "Group"
+    },
+    "robot": {
+      "idle": "Come say hi to the board.",
+      "reading": "Looking at the {side}",
+      "justSeen": "Saw '{note}'",
+      "waitingBelow": "Waiting for you below.",
+      "pushed": "Okay, backing off.",
+      "slowing": "It's getting quieter.",
+      "printing": "Printing '{note}'",
+      "offering": "Lighting up '{note}'",
+      "home": "Done for now.",
+      "busy": "Hold on, almost done.",
+      "failed": "Hmm, that didn't work.",
+      "noAnswer": "Lost my thought. Still looking.",
+      "paperOut": "No paper. Using the light.",
+      "placed": "Thanks!",
+      "held": "Saving it for later.",
+      "accepted": "Okay, '{note}' is with {a}.",
+      "letGo": "Your call.",
+      "cameBack": "'{note}' got a second look today.",
+      "retrieving": "Picking up '{note}' from the hold pile",
+      "placingTo": "Okay, it goes with {a}.",
+      "backOnHold": "Leaving it on hold.",
+      "placedBy": "Go ahead, it's yours."
+    }
+  },
+  "notes": [
+    {
+      "id": "m01",
+      "text": "Standing in line",
+      "x": 400,
+      "y": 300,
+      "color": "yellow"
+    },
+    {
+      "id": "m02",
+      "text": "Waiting for a table",
+      "x": 700,
+      "y": 420,
+      "color": "blue"
+    },
+    {
+      "id": "m03",
+      "text": "Transferring subway lines",
+      "x": 1400,
+      "y": 800,
+      "color": "yellow"
+    },
+    {
+      "id": "m04",
+      "text": "A bench by the Han River",
+      "x": 1700,
+      "y": 350,
+      "color": "blue"
+    },
+    {
+      "id": "m05",
+      "text": "Reading reviews",
+      "x": 1880,
+      "y": 1050,
+      "color": "yellow"
+    },
+    {
+      "id": "m06",
+      "text": "Letting rice rest",
+      "x": 900,
+      "y": 700,
+      "color": "yellow"
+    },
+    {
+      "id": "m07",
+      "text": "Time spent getting lost",
+      "x": 1600,
+      "y": 500,
+      "color": "blue"
+    },
+    {
+      "id": "m08",
+      "text": "Checking the weather app",
+      "x": 300,
+      "y": 950,
+      "color": "yellow"
+    },
+    {
+      "id": "m09",
+      "text": "Napping on the bus",
+      "x": 1100,
+      "y": 950,
+      "color": "yellow"
+    }
+  ],
+  "background": [
+    {
+      "t": 0,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "idle",
+        "x": 0,
+        "y": 300
+      }
+    },
+    {
+      "t": 0,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "idle",
+        "x": 0,
+        "y": 900
+      }
+    },
+    {
+      "t": 5,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "m01",
+        "x": 400,
+        "y": 300
+      }
+    },
+    {
+      "t": 7,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "moving",
+        "x": 400,
+        "y": 300
+      }
+    },
+    {
+      "t": 9,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "m01",
+        "text": "Standing in line",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 10,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "reading",
+        "x": 400,
+        "y": 300
+      }
+    },
+    {
+      "t": 11,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "m02",
+        "x": 700,
+        "y": 420
+      }
+    },
+    {
+      "t": 13,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "moving",
+        "x": 700,
+        "y": 420
+      }
+    },
+    {
+      "t": 15,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "m02",
+        "text": "Waiting for a table",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 16,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "reading",
+        "x": 700,
+        "y": 420
+      }
+    },
+    {
+      "t": 17,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "m05",
+        "x": 1880,
+        "y": 1050
+      }
+    },
+    {
+      "t": 23,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "m03",
+        "x": 1400,
+        "y": 800
+      }
+    },
+    {
+      "t": 25,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "moving",
+        "x": 1400,
+        "y": 800
+      }
+    },
+    {
+      "t": 27,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "lower",
+        "noteId": "m03",
+        "text": "Transferring subway lines",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 28,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "reading",
+        "x": 1400,
+        "y": 800
+      }
+    },
+    {
+      "t": 29,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "m04",
+        "x": 1700,
+        "y": 350
+      }
+    },
+    {
+      "t": 31,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "moving",
+        "x": 1700,
+        "y": 350
+      }
+    },
+    {
+      "t": 33,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "m04",
+        "text": "A bench by the Han River",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 34,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "reading",
+        "x": 1700,
+        "y": 350
+      }
+    },
+    {
+      "t": 35,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "m06",
+        "x": 900,
+        "y": 700
+      }
+    },
+    {
+      "t": 37,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "moving",
+        "x": 900,
+        "y": 700
+      }
+    },
+    {
+      "t": 39,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "lower",
+        "noteId": "m06",
+        "text": "Letting rice rest",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 40,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "reading",
+        "x": 900,
+        "y": 700
+      }
+    },
+    {
+      "t": 40,
+      "from": "agx",
+      "to": "web",
+      "type": "detect",
+      "data": {
+        "arm": "lower",
+        "person": true,
+        "below": true,
+        "zone": [
+          800,
+          1100
+        ]
+      }
+    },
+    {
+      "t": 40.5,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "waiting",
+        "x": 900,
+        "y": 900
+      }
+    },
+    {
+      "t": 41,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "m07",
+        "x": 1600,
+        "y": 500
+      }
+    },
+    {
+      "t": 43,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "moving",
+        "x": 1600,
+        "y": 500
+      }
+    },
+    {
+      "t": 45,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "m07",
+        "text": "Time spent getting lost",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 46,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "reading",
+        "x": 1600,
+        "y": 500
+      }
+    },
+    {
+      "t": 47,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "m08",
+        "x": 300,
+        "y": 950
+      }
+    },
+    {
+      "t": 47,
+      "from": "agx",
+      "to": "web",
+      "type": "detect",
+      "data": {
+        "arm": "lower",
+        "person": false,
+        "below": false,
+        "zone": [
+          800,
+          1100
+        ]
+      }
+    },
+    {
+      "t": 49,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "moving",
+        "x": 300,
+        "y": 950
+      }
+    },
+    {
+      "t": 51,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "lower",
+        "noteId": "m08",
+        "text": "Checking the weather app",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 52,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "reading",
+        "x": 300,
+        "y": 950
+      }
+    },
+    {
+      "t": 53,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "m09",
+        "x": 1100,
+        "y": 950
+      }
+    },
+    {
+      "t": 55,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "moving",
+        "x": 1100,
+        "y": 950
+      }
+    },
+    {
+      "t": 57,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "lower",
+        "noteId": "m09",
+        "text": "Napping on the bus",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 58,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "reading",
+        "x": 1100,
+        "y": 950
+      }
+    },
+    {
+      "t": 62,
+      "from": "agx",
+      "to": "web",
+      "type": "attention",
+      "data": {
+        "x": 1500,
+        "y": 650,
+        "dwellSec": 10,
+        "people": 3
+      }
+    },
+    {
+      "t": 95,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "cluster",
+        "clusterId": "r1",
+        "label": "Waiting can be rest",
+        "noteIds": [
+          "m01",
+          "m02",
+          "m06"
+        ]
+      }
+    },
+    {
+      "t": 102,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "cluster",
+        "clusterId": "r2",
+        "label": "Rest on the move",
+        "noteIds": [
+          "m03",
+          "m04",
+          "m07",
+          "m09"
+        ]
+      }
+    },
+    {
+      "t": 104,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "moved",
+        "noteId": "m08",
+        "x": 1850,
+        "y": 930,
+        "toHold": true
+      }
+    },
+    {
+      "t": 110,
+      "from": "human",
+      "to": "web",
+      "type": "say",
+      "data": {
+        "text": "Can you look at the everyday ones first?"
+      }
+    }
+  ],
+  "ai": {
+    "pickNeglected": {
+      "lines": [
+        "'{note}' hasn't been seen in a while."
+      ],
+      "match": [
+        "miss",
+        "skip",
+        "forgot"
+      ]
+    },
+    "askAmbiguous": {
+      "candidates": [
+        {
+          "noteId": "m08",
+          "options": [
+            "r1",
+            "r2"
+          ]
+        }
+      ],
+      "questions": [
+        "Is '{note}' closer to {a} or {b}?"
+      ]
+    },
+    "suggestCriterion": {
+      "criteria": [
+        {
+          "criterion": "where it happens",
+          "line": "You could group these by where they happen."
+        }
+      ]
+    },
+    "readDirection": {
+      "rules": [
+        {
+          "match": [
+            "everyday",
+            "daily",
+            "often"
+          ],
+          "criterion": "frequency",
+          "order": [
+            "r1",
+            "r2"
+          ],
+          "line": "Looking at the everyday ones first."
+        }
+      ],
+      "fallback": {
+        "line": "I'll follow your order."
+      }
+    },
+    "transcribe": {
+      "samples": [
+        "Can you look at the everyday ones first?",
+        "Which ones did we skip?"
+      ]
+    },
+    "askPlacement": {
+      "lines": [
+        "'{note}' has been waiting on hold."
+      ],
+      "questions": [
+        "Where does '{note}' go now?"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "arrive",
+      "at": 0,
+      "until": 3,
+      "action": "Visitors walk up",
+      "desc": "아직 아무도 없어요. 화면은 낮은 빛으로 숨만 쉬어요."
+    },
+    {
+      "id": "write",
+      "at": 4,
+      "until": 21,
+      "action": "Keep writing",
+      "desc": "방문객이 메모를 붙이고, 팔이 가서 읽어요."
+    },
+    {
+      "id": "below",
+      "at": 38,
+      "until": 44,
+      "action": "Step back",
+      "desc": "누군가 아래쪽 팔 밑에 들어왔어요. 팔이 멈춰서 기다려요."
+    },
+    {
+      "id": "follow",
+      "at": 47.5,
+      "until": 80,
+      "action": "Start grouping",
+      "desc": "사람들이 모여요. 이 시나리오는 다시 출력하지 않고, 놓친 메모를 링 라이트로 비춰요."
+    },
+    {
+      "id": "group",
+      "at": 94,
+      "until": 109.5,
+      "action": "Say: “Can you look at the everyday ones first?”",
+      "desc": "사람들이 메모를 묶어요. 로봇이 애매한 메모 하나를 물어봐요."
+    },
+    {
+      "id": "direction",
+      "at": 109.8,
+      "until": 122,
+      "action": "Wrap up",
+      "desc": "사람이 준 방향대로 로봇이 다시 봐요."
+    },
+    {
+      "id": "end",
+      "at": 125,
+      "until": 130,
+      "action": "Pass it to the next group",
+      "desc": "세션 끝. 사람들이 만든 묶음이 남아요."
+    }
+  ]
+}

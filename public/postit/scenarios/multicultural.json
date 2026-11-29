@@ -1,0 +1,1350 @@
+{
+  "version": "0.2",
+  "meta": {
+    "id": "multicultural",
+    "title": "Living in Seoul as a stranger",
+    "topic": "Living in Seoul as a foreigner, as a multicultural family",
+    "context": "Working title. 4–5 visitors, about 5 minutes of a session, based on the video scenario draft (2026-11-24).",
+    "participants": 5,
+    "durationSec": 300,
+    "options": {
+      "bringBackMethod": "reprint"
+    }
+  },
+  "board": {
+    "widthMm": 2400,
+    "heightMm": 1200,
+    "arms": [
+      {
+        "id": "upper",
+        "rail": "top",
+        "yRange": [
+          0,
+          600
+        ],
+        "home": {
+          "x": 0,
+          "y": 300
+        }
+      },
+      {
+        "id": "lower",
+        "rail": "bottom",
+        "yRange": [
+          600,
+          1200
+        ],
+        "home": {
+          "x": 0,
+          "y": 900
+        }
+      }
+    ],
+    "note": "치수는 가정치. KAIST 실측이 오면 이 값만 바꾼다",
+    "holdArea": {
+      "x": 2100,
+      "y": 760,
+      "w": 300,
+      "h": 440,
+      "note": "보류함: 사람들이 '지금은 어디에도 안 맞는' 메모를 모아 두는 곳"
+    }
+  },
+  "robot": {
+    "moveMmPerSec": 250,
+    "readSec": 1.5,
+    "printSec": 8,
+    "rollSec": 4,
+    "holdSecDefault": 6,
+    "homeSec": 5,
+    "failChance": 0.05,
+    "note": "MockRobot이 쓰는 시간 값. 실제 KAIST 측정값이 오면 이것만 바꾼다"
+  },
+  "aiDelay": {
+    "minSec": 1,
+    "maxSec": 3,
+    "timeoutChance": 0.05
+  },
+  "stages": [
+    {
+      "id": "start",
+      "expectedAt": 0
+    },
+    {
+      "id": "write",
+      "expectedAt": 10
+    },
+    {
+      "id": "follow",
+      "expectedAt": 116
+    },
+    {
+      "id": "bringBack",
+      "expectedAt": 165
+    },
+    {
+      "id": "synthesis",
+      "expectedAt": 195
+    },
+    {
+      "id": "nextRound",
+      "expectedAt": 285
+    }
+  ],
+  "copy": {
+    "stages": {
+      "start": "Start",
+      "write": "Write & stick",
+      "follow": "Read & follow",
+      "bringBack": "Bring back",
+      "synthesis": "Synthesis",
+      "nextRound": "Next round"
+    },
+    "robot": {
+      "idle": "Step up to the board.",
+      "reading": "Reading the {side} of the board",
+      "justSeen": "Just read '{note}'",
+      "waitingBelow": "Someone is below. Waiting.",
+      "pushed": "Moving back.",
+      "slowing": "Notes are coming in more slowly.",
+      "printing": "Printing '{note}'",
+      "offering": "Bringing back '{note}'",
+      "home": "Waiting for the next group.",
+      "busy": "One moment. Still finishing something.",
+      "failed": "That didn't work. I'll try again later.",
+      "noAnswer": "I lost that thought. Back to reading.",
+      "paperOut": "Out of paper. I'll light it up instead.",
+      "placed": "Thank you for taking it.",
+      "held": "Okay. I'll keep it for later.",
+      "accepted": "Got it. '{note}' goes with {a}.",
+      "letGo": "I'll leave that one with you.",
+      "cameBack": "'{note}' came back from the corner today.",
+      "retrieving": "Taking '{note}' off the hold pile",
+      "placingTo": "Putting it with {a}.",
+      "backOnHold": "Back on hold for now.",
+      "placedBy": "It's yours. Stick it wherever it fits."
+    }
+  },
+  "notes": [
+    {
+      "id": "n01",
+      "text": "Explaining my name, again and again",
+      "x": 260,
+      "y": 220,
+      "color": "blue"
+    },
+    {
+      "id": "n02",
+      "text": "The day someone said my name right",
+      "x": 2250,
+      "y": 1080,
+      "color": "yellow"
+    },
+    {
+      "id": "n03",
+      "text": "School letters come only in Korean",
+      "x": 520,
+      "y": 300,
+      "color": "yellow"
+    },
+    {
+      "id": "n04",
+      "text": "My kid is forgetting my language",
+      "x": 700,
+      "y": 180,
+      "color": "blue"
+    },
+    {
+      "id": "n05",
+      "text": "Celebrating two New Years",
+      "x": 1150,
+      "y": 260,
+      "color": "yellow"
+    },
+    {
+      "id": "n06",
+      "text": "Hard to book an interpreter at the community center",
+      "x": 640,
+      "y": 760,
+      "color": "blue"
+    },
+    {
+      "id": "n07",
+      "text": "Understanding half of what the doctor says",
+      "x": 820,
+      "y": 880,
+      "color": "yellow"
+    },
+    {
+      "id": "n08",
+      "text": "Can't keep up with the group chat",
+      "x": 1380,
+      "y": 720,
+      "color": "blue"
+    },
+    {
+      "id": "n09",
+      "text": "A lunchbox from my home country",
+      "x": 1250,
+      "y": 420,
+      "color": "yellow"
+    },
+    {
+      "id": "n10",
+      "text": "A neighbor who spoke first at the playground",
+      "x": 1620,
+      "y": 860,
+      "color": "yellow"
+    },
+    {
+      "id": "n11",
+      "text": "Lease documents",
+      "x": 980,
+      "y": 1000,
+      "color": "blue"
+    },
+    {
+      "id": "n12",
+      "text": "A meetup of moms from the same country",
+      "x": 1820,
+      "y": 380,
+      "color": "yellow"
+    },
+    {
+      "id": "n13",
+      "text": "Bus announcements are too fast",
+      "x": 420,
+      "y": 980,
+      "color": "yellow"
+    },
+    {
+      "id": "n14",
+      "text": "No time to study Korean",
+      "x": 1500,
+      "y": 200,
+      "color": "blue"
+    },
+    {
+      "id": "n15",
+      "text": "My child interprets for me",
+      "x": 900,
+      "y": 600,
+      "color": "yellow"
+    },
+    {
+      "id": "n16",
+      "text": "An interpreter came to the parent meeting",
+      "x": 560,
+      "y": 520,
+      "color": "blue"
+    }
+  ],
+  "background": [
+    {
+      "t": 0,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "idle",
+        "x": 0,
+        "y": 300
+      }
+    },
+    {
+      "t": 0,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "idle",
+        "x": 0,
+        "y": 900
+      }
+    },
+    {
+      "t": 6,
+      "from": "agx",
+      "to": "web",
+      "type": "detect",
+      "data": {
+        "arm": "lower",
+        "person": true,
+        "below": false,
+        "zone": [
+          300,
+          900
+        ]
+      }
+    },
+    {
+      "t": 12,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n01",
+        "x": 260,
+        "y": 220
+      }
+    },
+    {
+      "t": 14,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "moving",
+        "x": 260,
+        "y": 220
+      }
+    },
+    {
+      "t": 16,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "n01",
+        "text": "Explaining my name, again and again",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 17,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "reading",
+        "x": 260,
+        "y": 220
+      }
+    },
+    {
+      "t": 19,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n03",
+        "x": 520,
+        "y": 300
+      }
+    },
+    {
+      "t": 21,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "moving",
+        "x": 520,
+        "y": 300
+      }
+    },
+    {
+      "t": 23,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "n03",
+        "text": "School letters come only in Korean",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 24,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "reading",
+        "x": 520,
+        "y": 300
+      }
+    },
+    {
+      "t": 26,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n04",
+        "x": 700,
+        "y": 180
+      }
+    },
+    {
+      "t": 28,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "moving",
+        "x": 700,
+        "y": 180
+      }
+    },
+    {
+      "t": 30,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "n04",
+        "text": "My kid is forgetting my language",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 31,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "reading",
+        "x": 700,
+        "y": 180
+      }
+    },
+    {
+      "t": 33,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n06",
+        "x": 640,
+        "y": 760
+      }
+    },
+    {
+      "t": 35,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "moving",
+        "x": 640,
+        "y": 760
+      }
+    },
+    {
+      "t": 37,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "lower",
+        "noteId": "n06",
+        "text": "Hard to book an interpreter at the community center",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 38,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "reading",
+        "x": 640,
+        "y": 760
+      }
+    },
+    {
+      "t": 40,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n05",
+        "x": 1150,
+        "y": 260
+      }
+    },
+    {
+      "t": 42,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "moving",
+        "x": 1150,
+        "y": 260
+      }
+    },
+    {
+      "t": 44,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "n05",
+        "text": "Celebrating two New Years",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 45,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "reading",
+        "x": 1150,
+        "y": 260
+      }
+    },
+    {
+      "t": 47,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n07",
+        "x": 820,
+        "y": 880
+      }
+    },
+    {
+      "t": 49,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "moving",
+        "x": 820,
+        "y": 880
+      }
+    },
+    {
+      "t": 51,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "lower",
+        "noteId": "n07",
+        "text": "Understanding half of what the doctor says",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 52,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "reading",
+        "x": 820,
+        "y": 880
+      }
+    },
+    {
+      "t": 54,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n02",
+        "x": 2250,
+        "y": 1080
+      }
+    },
+    {
+      "t": 60,
+      "from": "agx",
+      "to": "web",
+      "type": "detect",
+      "data": {
+        "arm": "lower",
+        "person": true,
+        "below": true,
+        "zone": [
+          700,
+          1000
+        ]
+      }
+    },
+    {
+      "t": 60.5,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "waiting",
+        "x": 760,
+        "y": 820
+      }
+    },
+    {
+      "t": 61,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n08",
+        "x": 1380,
+        "y": 720
+      }
+    },
+    {
+      "t": 63,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "moving",
+        "x": 1380,
+        "y": 720
+      }
+    },
+    {
+      "t": 65,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "lower",
+        "noteId": "n08",
+        "text": "Can't keep up with the group chat",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 66,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "reading",
+        "x": 1380,
+        "y": 720
+      }
+    },
+    {
+      "t": 67,
+      "from": "agx",
+      "to": "web",
+      "type": "detect",
+      "data": {
+        "arm": "lower",
+        "person": false,
+        "below": false,
+        "zone": [
+          700,
+          1000
+        ]
+      }
+    },
+    {
+      "t": 68,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n09",
+        "x": 1250,
+        "y": 420
+      }
+    },
+    {
+      "t": 70,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "moving",
+        "x": 1250,
+        "y": 420
+      }
+    },
+    {
+      "t": 72,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "n09",
+        "text": "A lunchbox from my home country",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 73,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "reading",
+        "x": 1250,
+        "y": 420
+      }
+    },
+    {
+      "t": 75,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n13",
+        "x": 420,
+        "y": 980
+      }
+    },
+    {
+      "t": 77,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "moving",
+        "x": 420,
+        "y": 980
+      }
+    },
+    {
+      "t": 79,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "lower",
+        "noteId": "n13",
+        "text": "Bus announcements are too fast",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 80,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "reading",
+        "x": 420,
+        "y": 980
+      }
+    },
+    {
+      "t": 81,
+      "from": "agx",
+      "to": "web",
+      "type": "contact",
+      "data": {
+        "arm": "upper",
+        "forceN": 6.5,
+        "pushed": true
+      }
+    },
+    {
+      "t": 81.5,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "retreating",
+        "x": 1100,
+        "y": 150
+      }
+    },
+    {
+      "t": 82,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n10",
+        "x": 1620,
+        "y": 860
+      }
+    },
+    {
+      "t": 84,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "moving",
+        "x": 1620,
+        "y": 860
+      }
+    },
+    {
+      "t": 86,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "lower",
+        "noteId": "n10",
+        "text": "A neighbor who spoke first at the playground",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 87,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "reading",
+        "x": 1620,
+        "y": 860
+      }
+    },
+    {
+      "t": 89,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n11",
+        "x": 980,
+        "y": 1000
+      }
+    },
+    {
+      "t": 91,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "moving",
+        "x": 980,
+        "y": 1000
+      }
+    },
+    {
+      "t": 93,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "lower",
+        "noteId": "n11",
+        "text": "Lease documents",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 94,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "lower",
+        "state": "reading",
+        "x": 980,
+        "y": 1000
+      }
+    },
+    {
+      "t": 96,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n14",
+        "x": 1500,
+        "y": 200
+      }
+    },
+    {
+      "t": 98,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "moving",
+        "x": 1500,
+        "y": 200
+      }
+    },
+    {
+      "t": 100,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "n14",
+        "text": "No time to study Korean",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 101,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "reading",
+        "x": 1500,
+        "y": 200
+      }
+    },
+    {
+      "t": 103,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n12",
+        "x": 1820,
+        "y": 380
+      }
+    },
+    {
+      "t": 105,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "moving",
+        "x": 1820,
+        "y": 380
+      }
+    },
+    {
+      "t": 107,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "n12",
+        "text": "A meetup of moms from the same country",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 108,
+      "from": "agx",
+      "to": "web",
+      "type": "status",
+      "data": {
+        "arm": "upper",
+        "state": "reading",
+        "x": 1820,
+        "y": 380
+      }
+    },
+    {
+      "t": 118,
+      "from": "agx",
+      "to": "web",
+      "type": "attention",
+      "data": {
+        "x": 700,
+        "y": 560,
+        "dwellSec": 8,
+        "people": 3
+      }
+    },
+    {
+      "t": 124,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n15",
+        "x": 900,
+        "y": 600
+      }
+    },
+    {
+      "t": 126,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "n15",
+        "text": "My child interprets for me",
+        "confidence": 0.9
+      }
+    },
+    {
+      "t": 132,
+      "from": "agx",
+      "to": "web",
+      "type": "attention",
+      "data": {
+        "x": 820,
+        "y": 620,
+        "dwellSec": 14,
+        "people": 4
+      }
+    },
+    {
+      "t": 136,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "added",
+        "noteId": "n16",
+        "x": 560,
+        "y": 520
+      }
+    },
+    {
+      "t": 138,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "n16",
+        "text": "An interpreter came to the parent meeting",
+        "confidence": 0.88
+      }
+    },
+    {
+      "t": 160,
+      "from": "agx",
+      "to": "web",
+      "type": "attention",
+      "data": {
+        "x": 880,
+        "y": 640,
+        "dwellSec": 20,
+        "people": 5
+      }
+    },
+    {
+      "t": 200,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "cluster",
+        "clusterId": "k1",
+        "label": "When words get stuck",
+        "noteIds": [
+          "n03",
+          "n06",
+          "n07",
+          "n11",
+          "n13"
+        ]
+      }
+    },
+    {
+      "t": 208,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "cluster",
+        "clusterId": "k2",
+        "label": "Kids become the bridge",
+        "noteIds": [
+          "n04",
+          "n15",
+          "n16"
+        ]
+      }
+    },
+    {
+      "t": 212,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "moved",
+        "noteId": "n14",
+        "x": 2230,
+        "y": 880,
+        "toHold": true
+      }
+    },
+    {
+      "t": 216,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "cluster",
+        "clusterId": "k3",
+        "label": "Living two cultures",
+        "noteIds": [
+          "n05",
+          "n09",
+          "n12",
+          "n10"
+        ]
+      }
+    },
+    {
+      "t": 224,
+      "from": "human",
+      "to": "web",
+      "type": "say",
+      "data": {
+        "text": "Look again, biggest impact first."
+      }
+    },
+    {
+      "t": 240,
+      "from": "agx",
+      "to": "web",
+      "type": "boardChange",
+      "data": {
+        "change": "moved",
+        "noteId": "n01",
+        "x": 1700,
+        "y": 460,
+        "toClusterId": "k3"
+      }
+    },
+    {
+      "t": 242,
+      "from": "agx",
+      "to": "web",
+      "type": "seen",
+      "data": {
+        "arm": "upper",
+        "noteId": "n01",
+        "text": "Explaining my name, again and again",
+        "confidence": 0.92
+      }
+    },
+    {
+      "t": 280,
+      "from": "agx",
+      "to": "web",
+      "type": "attention",
+      "data": {
+        "x": 1200,
+        "y": 600,
+        "dwellSec": 6,
+        "people": 2
+      }
+    }
+  ],
+  "ai": {
+    "pickNeglected": {
+      "lines": [
+        "Nobody has looked at '{note}' for a while.",
+        "'{note}' was left in the corner. Bringing it back.",
+        "Here's one people walked past: '{note}'."
+      ],
+      "match": [
+        "miss",
+        "skip",
+        "forgot",
+        "walked past"
+      ]
+    },
+    "askAmbiguous": {
+      "candidates": [
+        {
+          "noteId": "n08",
+          "options": [
+            "k1",
+            "k3"
+          ]
+        },
+        {
+          "noteId": "n01",
+          "options": [
+            "k1",
+            "k2"
+          ]
+        }
+      ],
+      "questions": [
+        "Is '{note}' closer to {a} or {b}?",
+        "Where would '{note}' sit: {a}, or {b}?"
+      ]
+    },
+    "suggestCriterion": {
+      "criteria": [
+        {
+          "criterion": "who it affects",
+          "line": "You could sort these by who they affect most."
+        },
+        {
+          "criterion": "how often it happens",
+          "line": "One way: from everyday moments to rare ones."
+        }
+      ]
+    },
+    "readDirection": {
+      "rules": [
+        {
+          "match": [
+            "impact",
+            "biggest",
+            "important"
+          ],
+          "criterion": "impact",
+          "order": [
+            "k2",
+            "k1",
+            "k3"
+          ],
+          "line": "Looking again, biggest impact first."
+        },
+        {
+          "match": [
+            "everyday",
+            "often",
+            "daily"
+          ],
+          "criterion": "frequency",
+          "order": [
+            "k1",
+            "k3",
+            "k2"
+          ],
+          "line": "Looking again, most everyday first."
+        }
+      ],
+      "fallback": {
+        "line": "I'll look again in the order you place them."
+      }
+    },
+    "transcribe": {
+      "samples": [
+        "Look again, biggest impact first.",
+        "Can you show us the everyday ones first?",
+        "Did we miss anything?"
+      ]
+    },
+    "askPlacement": {
+      "lines": [
+        "'{note}' has been on hold for a while.",
+        "Nobody has come back to '{note}' on the hold pile."
+      ],
+      "questions": [
+        "Where should '{note}' go now?",
+        "Does '{note}' fit somewhere now?"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "id": "arrive",
+      "at": 0,
+      "until": 4,
+      "action": "Visitors walk up",
+      "desc": "아직 아무도 없어요. 팔 두 대는 레일 끝에서 쉬고, 화면은 낮은 빛으로 숨만 쉬어요."
+    },
+    {
+      "id": "write",
+      "at": 10,
+      "until": 31,
+      "action": "Keep writing",
+      "desc": "방문객이 메모를 쓰고 붙여요. 위쪽 팔이 새 메모로 가서 손목 카메라로 읽고, 화면엔 방금 읽은 메모가 잠깐 떠요."
+    },
+    {
+      "id": "below",
+      "at": 58,
+      "until": 63,
+      "action": "Step out from under the arm",
+      "desc": "누군가 아래쪽 팔 바로 밑에 들어왔어요. 팔은 멈춰서 기다리고, 화면은 어둡게 가라앉아요."
+    },
+    {
+      "id": "more",
+      "at": 67.5,
+      "until": 79.5,
+      "action": "Bump the upper arm",
+      "desc": "사람이 비켜서 팔이 다시 움직여요. 메모가 계속 붙고, 두 팔이 나눠서 읽어요."
+    },
+    {
+      "id": "push",
+      "at": 80,
+      "until": 86,
+      "action": "Talk it over together",
+      "desc": "누군가 위쪽 팔을 밀었어요. 팔(phact)이 부드럽게 물러나요."
+    },
+    {
+      "id": "follow",
+      "at": 116,
+      "until": 142,
+      "action": "Start grouping",
+      "desc": "사람들이 한곳에 모여 이야기해요(보랏빛). 로봇은 한동안 아무도 안 본 메모를 골라 다시 출력해서 사람들 앞에 내밀어요."
+    },
+    {
+      "id": "group",
+      "at": 198,
+      "until": 223.5,
+      "action": "Say: “Look again, biggest impact first.”",
+      "desc": "사람들이 메모를 묶고 이름을 붙여요. 어디에도 안 맞는 메모 하나는 보류함(오른쪽 아래)으로 옮겨요. 묶음이 두 개 이상 생기면 로봇이 애매한 메모 하나를 물어봐요."
+    },
+    {
+      "id": "direction",
+      "at": 223.8,
+      "until": 246,
+      "action": "Let it think",
+      "desc": "사람이 방향을 줬어요. 로봇은 그 순서대로 묶음을 다시 봐요. 사람이 로봇 제안과 다르게 옮겨도 받아들여요."
+    },
+    {
+      "id": "hold",
+      "at": 246.5,
+      "until": 292,
+      "action": "Wrap up",
+      "desc": "보류함에 오래 있던 메모를 로봇이 떼어 와서 어디에 붙일지 물어요. 사람이 묶음을 고르면 그 자리에 붙이고, ‘보류 유지’를 고르거나 답이 없으면 보류함에 다시 돌려놓아요."
+    },
+    {
+      "id": "end",
+      "at": 305,
+      "until": 311,
+      "action": "Pass it to the next group",
+      "desc": "세션이 끝났어요. 팔은 쉬는 자리로 돌아가고, 화면이 가장 밝아지며 사람들이 만든 묶음을 보여 줘요."
+    }
+  ]
+}
