@@ -153,3 +153,39 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 @keyframes hintGlow{0%,100%{color:rgba(245,243,248,.5);text-shadow:0 0 0 rgba(255,200,215,0)}50%{color:rgba(255,246,250,.92);text-shadow:0 0 12px rgba(255,190,210,.75),0 0 26px rgba(255,160,190,.35)}}
 @media (max-width:600px){.top{padding:12px 14px}.logo{width:40px;height:40px}.top .status{display:none}.steps{top:20px}.steps button{width:30px;font-size:0}.steps button[aria-current=step]{width:auto;font-size:11px}}
 @media (prefers-reduced-motion:reduce){.listen.on .mic i,.float .pill,.hint,.mic i,.mic-label .mb{animation:none}}
+
+/* ───── 시나리오 패널 (?panel): 현장 3D + 재생 ───── */
+.sp{position:fixed;right:20px;bottom:20px;z-index:20;font-size:13px;color:var(--ink);pointer-events:none}
+.sp button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.sp button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sp-card{width:min(400px,calc(100vw - 40px));border-radius:18px;background:rgba(22,24,31,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 24px 60px -24px rgba(0,0,0,.8);overflow:hidden;transform-origin:100% 100%;pointer-events:auto;transition:opacity .35s ease,transform .45s cubic-bezier(.3,.7,.2,1)}
+.sp.shut .sp-card{opacity:0;transform:translateY(12px) scale(.92);pointer-events:none}
+.sp-head{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 16px}
+.sp-n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp-n i{font-style:normal;color:var(--mute)}
+.sp-t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-st{flex:1;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-ic{width:30px;height:30px;margin-left:auto;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.sp-ic:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.sp-view{position:relative;aspect-ratio:16/10;margin:0 10px;border-radius:12px;overflow:hidden;background:#15171d}
+.sp-view canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+.sp-view canvas:active{cursor:grabbing}
+.sp-hint{position:absolute;left:10px;bottom:7px;font-size:10px;color:rgba(245,243,248,.38);pointer-events:none}
+.sp-cap{margin:10px 16px 0;color:var(--mute);line-height:1.45;min-height:2.9em}
+.sp-bar{height:2px;margin:10px 16px 0;border-radius:2px;background:var(--line);overflow:hidden}
+.sp-bar i{display:block;height:100%;background:linear-gradient(90deg,#3E63A8,#f7a3c6,#F1AC93);transform:scaleX(0);transform-origin:left}
+.sp-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 12px}
+.sp-tr{display:flex;align-items:center;gap:4px}
+.sp-tr button{width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.sp-tr button:hover:not(:disabled){background:rgba(255,255,255,.08)}
+.sp-tr button:disabled{opacity:.3;cursor:default}
+.sp-tr .sp-play{width:44px;height:44px;background:var(--ink);color:#191c22}
+.sp-tr .sp-play:hover:not(:disabled){background:#fff}
+.sp-speed{display:flex;padding:3px;border-radius:99px;background:rgba(255,255,255,.06)}
+.sp-speed button{height:28px;min-width:40px;padding:0 8px;border-radius:99px;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.sp-speed button:hover{color:var(--ink)}
+.sp-speed button[aria-pressed=true]{background:rgba(255,255,255,.16);color:var(--ink)}
+.sp-tab{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 12px;border-radius:99px;background:rgba(22,24,31,.8)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);white-space:nowrap;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.3,.7,.2,1)}
+.sp.shut .sp-tab{opacity:1;transform:none;pointer-events:auto}
+.sp-tab:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
+.sp-dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#ff7d6b,#f7a3c6,#c9b7f2)}
