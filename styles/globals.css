@@ -17,9 +17,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .top .status{white-space:nowrap}
 .logo{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#ff7d6b 0%,#f7a3c6 55%,#c9b7f2 100%);box-shadow:0 6px 18px rgba(255,120,110,.25)}
 .logo img{height:25px;width:auto;filter:brightness(1.15) drop-shadow(0 0 1.5px rgba(255,255,255,.6))}
-.steps{position:absolute;top:30px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-start;gap:4px;z-index:3}
+.steps{position:absolute;top:30px;left:50%;transform:translateX(calc(-50% + 18px));display:flex;align-items:flex-start;gap:4px;z-index:3}
 .steps .part{display:flex;gap:4px}
 .steps button{width:50px;font:inherit;font-size:10px;color:var(--mute);background:none;border:0;padding:0;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:30px}
+.steps button.play{width:22px;min-width:22px;flex:none;display:flex;align-items:flex-start;justify-content:center;margin-right:8px;padding:0;color:var(--ink)}
+.steps button.play::before{display:none}
+.steps button.play i{width:0;height:0;margin-top:0;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor}
+.steps button.play.on i{width:9px;height:10px;border:0;background:linear-gradient(currentColor,currentColor) left/3px 100% no-repeat,linear-gradient(currentColor,currentColor) right/3px 100% no-repeat}
 .steps button[aria-current=step]{color:var(--ink)}
 .steps button::before{content:"";display:block;width:100%;height:2px;border-radius:2px;background:var(--line);margin:4px 0 7px;transition:background .3s}
 .steps button.done::before{background:rgba(36,34,59,.5)}
@@ -47,16 +51,23 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .sub{margin-top:12px}
 .pills{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:min(92vw,700px)}
 /* 캡슐 버튼의 몸통·빛·테두리는 WebGL 셰이더가 그린다. 여기서는 글자와 크기만 */
-.pill{font:inherit;font-size:15px;color:#fff;background:transparent;border:0;border-radius:99px;padding:0 26px;height:54px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;text-shadow:0 1px 6px rgba(0,0,20,.35)}
+.pill{font:inherit;font-size:14px;color:#fff;background:transparent;border:0;border-radius:99px;padding:0 22px;height:44px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;text-shadow:0 1px 6px rgba(0,0,20,.35)}
 .pill:hover .lbl,.pill:hover{text-shadow:0 0 12px rgba(255,255,255,.45)}
 .lbl{transition:opacity .35s}
-.row{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;width:min(94vw,820px)}
+.row{position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:nowrap;width:min(94vw,820px)}
 .row.left{left:auto;transform:translateY(-50%);justify-content:flex-start;width:auto}
 .row.right{left:auto;transform:translateY(-50%);justify-content:flex-end;width:auto}
 .pill.chip{height:34px;padding:0 16px;font-size:13px}
-.pill.light{color:#24223b;text-shadow:none}
+.pill.light{color:#24223b;text-shadow:none;transition:color .5s}
+.pill.light.live{color:#fff;text-shadow:0 1px 6px rgba(0,0,20,.35)}
 .field{position:absolute;inset:0;pointer-events:none}
 .field .pill{position:absolute;transform:translate(-50%,-50%);height:44px;font-size:14px;padding:0 22px;pointer-events:auto}
+.read-pills .read-one{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.read-pills .read-one em{font-style:normal;font-size:12px;color:var(--mute);letter-spacing:.04em;white-space:nowrap}
+.read-pills .pill{position:relative;left:auto;top:auto;transform:none}
+.print{position:absolute;height:44px;width:min(46vw,420px);border-radius:99px;overflow:hidden;display:flex;align-items:center;padding:0 20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.print i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:linear-gradient(90deg,#1a2748 0%,#3E63A8 42%,#c9b7f2 78%,#F1AC93 100%)}
+.print span{position:relative;z-index:1;font-size:14px;color:#fff}
 /* 떠 있는 캡슐은 셰이더 대신 CSS로: 어두운 몸통 → 파랑 → 분홍 → 흰빛 → 주황을 넓게 겹쳐 부드럽게 */
 /* 그림자는 한 겹만 두고, 생길 때의 빛나는 테두리는 ::after의 투명도만 바꿔서 매 프레임 다시 그리지 않게 한다 */
 .field .pill{
@@ -80,13 +91,17 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 @keyframes drift3{0%,100%{translate:0 0}20%{translate:-6px -5px}55%{translate:9px -8px}80%{translate:4px 2px}}
 .pill .idx{font-weight:500;margin-right:10px;opacity:.7}
 .pill .cnt{font-style:normal;margin-left:10px;opacity:.6}
+.pill .badge{margin-left:12px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;line-height:1;background:rgba(255,255,255,.2)}
+.pill.rank{padding:0 22px 0 8px}
+.pill .badge.lead{margin:0 10px 0 0}
 .memo span{font-size:13px;line-height:1.3;color:#3a2a38}
 .ncap{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .ncap em{font-style:normal;font-size:12px;color:var(--mute);padding-left:4px}
 .ncard{position:absolute;width:clamp(200px,22vw,280px);padding:16px 20px 18px;border-radius:16px;background:linear-gradient(165deg,rgba(255,214,228,.16),rgba(255,190,170,.04) 60%),rgba(20,22,29,.42);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 24px 60px -28px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:8px}
-.ncard em{font-style:normal;font-size:11px;color:var(--mute)}
+.ncard em{font-style:normal;font-size:11px;color:var(--mute);letter-spacing:.04em}
 .ncard span{font-size:18px;line-height:1.3}
-.break .t-l{text-wrap:wrap}
+.break .t-l,.break .t-xl{text-wrap:wrap}
+.handoff .t-xs{letter-spacing:.16em;text-transform:uppercase;font-size:11px}
 .t-xs.foot{display:block;margin-top:18px;font-size:clamp(17px,calc(1.2vw + 4px),19px)}
 .float-pills{position:absolute;inset:0;pointer-events:none}
 .float-pills .pill{position:absolute;transform:translate(-50%,-50%);pointer-events:auto}
@@ -97,7 +112,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .pair{transform:scale(1.25);transform-origin:left top}
 .pair .count2{margin-top:22px;transform:scale(1.2);transform-origin:left center}
 .count2{display:flex;align-items:baseline;gap:12px}
-.count2 .num{font-size:clamp(48px,6vw,76px);line-height:1;background:linear-gradient(180deg,#fff 30%,#F7C9DC 70%,#FFB392);-webkit-background-clip:text;background-clip:text;color:transparent}
+.count2 .num{font-size:clamp(48px,6vw,76px);line-height:1;color:#FFF3DA}
+.q{color:#FFF3DA}
 .row .lead{font-size:clamp(20px,2vw,24px);margin-right:8px;white-space:nowrap}
 .choice{position:absolute;transform:translate(-50%,-50%);font:inherit;font-size:clamp(20px,2.1vw,26px);font-weight:300;color:var(--ink);background:none;border:0;cursor:pointer;padding:12px 18px;border-radius:99px}
 .choice:hover{background:rgba(255,255,255,.08)}
