@@ -1,0 +1,16 @@
+{
+  "name": "Robot Arm Display",
+  "short_name": "Robot Arm",
+  "description": "cciD · ICRA 2027 robot arm interface prototype",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#191c22",
+  "theme_color": "#191c22",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
