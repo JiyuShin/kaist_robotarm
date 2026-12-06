@@ -38,7 +38,6 @@ function StepNav({ now, playing, onGo, onPlay }) {
     <nav className="steps" aria-label="Situations">
       <button type="button" className={playing ? "play on" : "play"} aria-label={playing ? "Pause" : "Play"} aria-pressed={playing} onClick={onPlay}><i /></button>
       <div className="part">{SLIDES.map((s, i) => (s.part === 1 && !s.off ? btn(s, i) : null))}</div>
-      <span className="gap" />
       <div className="part">{SLIDES.map((s, i) => (s.part === 2 && !s.off ? btn(s, i) : null))}</div>
     </nav>
   );
@@ -154,9 +153,6 @@ export default function RobotDisplay() {
       <canvas id="gl" ref={canvasRef} />
       <div className="screen">
         <div className="top">
-          <span className="logo" aria-hidden="true">
-            <img src="/logo.png" alt="" />
-          </span>
           <span className="status" id="status" ref={statusRef} />
         </div>
         <StepNav now={now} playing={playing} onPlay={togglePlay} onGo={(i) => { stopPlay(); engineRef.current?.go(i); }} />

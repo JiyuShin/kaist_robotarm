@@ -5,8 +5,11 @@ const X = (px) => (px / 1194) * 100 + "%";
 const Y = (px) => (px / 834) * 100 + "%";
 const core = (o = {}) => ({ id: "core", x: 0.5, y: 0.55, sx: 0.42, sy: 0.42, k: 0, i: 0.75, cap: 0.6, breath: 1, ...o });
 
-// 왼쪽 정렬 제목 (위: 작은 상태 줄, 아래: 큰 문장)
-const H = (t, sub, size = "t-l", extra = "", width = "min(46vw,520px)", foot = "", footStyle = "") => `<div class="a${extra ? " " + extra : ""}" style="left:${X(121)};top:${Y(170)};width:${width}">${sub ? `<p class="t-xs" style="margin-bottom:10px">${sub}</p>` : ""}<p class="${size}">${t}</p>${foot ? `<p class="t-xs foot"${footStyle ? ` style="${footStyle}"` : ""}>${foot}</p>` : ""}</div>`;
+// 왼쪽 정렬 제목. 본문은 34–56px×1.25, 그 아래 문장은 17–19px×1.25. 위의 작은 줄은 그대로 둔다.
+const H = (t, sub, _size = "t-l", extra = "", width = "min(46vw,520px)", foot = "", footStyle = "") => {
+  const cls = extra.replace(/\bpair\b/g, "").replace(/\s+/g, " ").trim();
+  return `<div class="a${cls ? " " + cls : ""}" style="left:${X(121)};top:${Y(170)};width:${width}">${sub ? `<p class="t-xs" style="margin-bottom:10px">${sub}</p>` : ""}<div class="pair"><p class="t-xl">${t}</p>${foot ? `<p class="t-xs foot"${footStyle ? ` style="${footStyle}"` : ""}>${foot}</p>` : ""}</div></div>`;
+};
 // 방금 읽은 메모 / 사람들이 보는 곳 카드
 const CARD = (x, y, label, text, dx = 0, dy = 0) => `<div class="ncap" style="left:${X(x)};top:${Y(y)}${dx || dy ? `;transform:translate(${dx}px,${dy}px)` : ""}"><em>${label}</em><button class="pill ghost">${text}</button></div>`;
 
@@ -55,7 +58,7 @@ export const SLIDES = [
       ["Middle left", "All shadow, and no bench in it"],
       ["Bottom right", "The ride home is long, and isn't rest"],
     ],
-    html: `<div class="a pair" style="left:${X(121)};top:${Y(170)};width:min(46vw,520px)"><p class="t-l">Rest in Seoul, 2030</p><div class="count2"><span class="num">0</span><span class="t-s" style="color:var(--mute)">notes read</span></div></div>
+    html: `<div class="a pair" style="left:${X(121)};top:${Y(170)};width:min(46vw,520px)"><p class="t-l t-xl">Rest in Seoul, 2030</p><div class="count2"><span class="num">0</span><span class="t-s" style="color:var(--mute)">notes read</span></div></div>
       <div class="field read-pills"><div class="read-one" style="left:70%;top:46%;opacity:0"><em>Top left</em><button class="pill">No seat from one station to the next</button></div></div>` },
 
   { part: 2, label: "Pushed", status: "", horizon: 1, soft: 0.7, blob: { x: 0.5, y: 0.8, r: 1.9, m: 0 },
@@ -74,7 +77,7 @@ export const SLIDES = [
     ],
     spots: [[78, 40], [74, 56], [70, 72]],
     L: [],
-    html: `<div class="a pair" style="left:${X(121)};top:${Y(170)};width:min(46vw,520px)"><p class="t-l">Looking at the right</p><div class="count2"><span class="num">6</span><span class="t-s" style="color:var(--mute)">notes read</span></div></div>
+    html: `<div class="a pair" style="left:${X(121)};top:${Y(170)};width:min(46vw,520px)"><p class="t-l t-xl">Looking at the right</p><div class="count2 as-title"><span class="num">6</span><span class="t-s" style="color:var(--mute)">notes read</span></div></div>
       <div class="field read-pills"><div class="read-one" style="left:72%;top:44%;opacity:0"><em>Middle right</em><button class="pill">Three people standing, nowhere to sit</button></div></div>` },
 
   // 놓친 메모: 왼쪽을 보다가, 오른쪽 요소가 나올 때 블롭이 둘로 갈라지고, 그 모양 그대로 놓친 세 장으로 넘어간다
