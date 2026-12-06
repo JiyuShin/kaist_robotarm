@@ -121,10 +121,10 @@ export const SLIDES = [
     pulse: { p: 5.0, a: 0.45, v: 1 }, ring: { w: 0.13, s: 1 }, L: [],
     html: `${H("“Can you look at the everyday ones first?”", "Heard")}` },
 
-  { part: 2, label: "Direction", status: "Group", intro: "direction", playFor: 7200, blob: { x: 0.16, y: -0.34, r: 0.38, m: 1.0 }, blob2: { x: 0.95, y: 0.02, r: 0.3 }, blob3: { x: 0.6, y: 0.6, r: 0.24, at: 1600 },
+  { part: 2, label: "Direction", status: "Group", intro: "direction", playFor: 7200, blob: { x: 0.16, y: -0.34, r: 0.38, m: 1.0 }, blob2: { x: 0.95, y: 0.02, r: 0.3, at: 4000, grow: 1400 }, blob3: { x: 0.6, y: 0.6, r: 0.24, at: 2200, grow: 1400 },
     pulse: { p: 5.6, a: 0.35, v: 0 }, ring: { w: 0.13, s: 1 }, L: [],
-    html: `${H("Which note goes in which spot?", "", "t-l", "", "min(72vw,680px)", "Tell me, and I'll pick it up and move it.")}
-      <div class="float float-pills"><button class="pill dir" data-at="400" style="left:20%;top:50%">Waiting can be rest<em class="badge">3</em></button><button class="pill dir" data-at="2200" style="left:46%;top:74%">Time spent getting lost<em class="badge">1</em></button><button class="pill dir" data-at="4000" style="left:80%;top:64%">Rest on the move<em class="badge">4</em></button></div>` },
+    html: `${H("<span class=\"ln\">Which note goes</span><br><span class=\"ln\">in which spot?</span>", "", "t-l", "break","min(72vw,680px)", "Tell me, and I'll pick it up and move it.")}
+      <div class="float float-pills field"><button class="pill dir" data-at="400" style="left:20%;top:60%">Waiting can be rest<em class="badge">3</em></button><button class="pill dir" data-at="2200" style="left:57%;top:81%">Time spent getting lost<em class="badge">1</em></button><button class="pill dir" data-at="4000" style="left:80%;top:64%">Rest on the move<em class="badge">4</em></button></div>` },
 
   // 보류함 메모: 떼어 와서 → 묻고 → 붙인다
   // 보류 메모를 집어 든 뒤, 블롭이 좌우 링으로 갈라지며 어디에 둘지 묻는다

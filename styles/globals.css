@@ -102,9 +102,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .t-xs.foot{display:block;margin-top:18px;font-size:clamp(17px,calc(1.2vw + 4px),19px)}
 .float-pills{position:absolute;inset:0;pointer-events:none}
 .float-pills .pill{position:absolute;transform:translate(-50%,-50%);pointer-events:auto}
-.float-pills .pill .lbl{translate:-5px 0}
+.float-pills .pill .lbl{translate:none}
+.float-pills .pill.ghost:not(.hold){padding:0 36px}
 .float-pills .pill.hold{padding:0 40px;animation:none}
-.float-pills .pill.hold .lbl{translate:-3px 0}
 .break .ln{white-space:nowrap}
 .pair{transform:scale(1.25);transform-origin:left top}
 .pair .count2{margin-top:22px;transform:scale(1.2);transform-origin:left center}
