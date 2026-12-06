@@ -155,7 +155,7 @@ export default function RobotDisplay() {
         <div className="top">
           <span className="status" id="status" ref={statusRef} />
         </div>
-        <StepNav now={now} playing={playing} onPlay={togglePlay} onGo={(i) => { stopPlay(); engineRef.current?.go(i); }} />
+        <StepNav now={now} playing={playing} onPlay={togglePlay} onGo={(i) => { stopPlay(); engineRef.current?.go(i, true); }} />
         <div id="layer" ref={layerRef} />
         <div className="bottom">
           <span className="hint" id="hint" ref={hintRef} />

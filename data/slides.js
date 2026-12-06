@@ -10,6 +10,9 @@ const H = (t, sub, _size = "t-l", extra = "", width = "min(46vw,520px)", foot = 
   const cls = extra.replace(/\bpair\b/g, "").replace(/\s+/g, " ").trim();
   return `<div class="a${cls ? " " + cls : ""}" style="left:${X(121)};top:${Y(170)};width:${width}">${sub ? `<p class="t-xs" style="margin-bottom:10px">${sub}</p>` : ""}<div class="pair"><p class="t-xl">${t}</p>${foot ? `<p class="t-xs foot"${footStyle ? ` style="${footStyle}"` : ""}>${foot}</p>` : ""}</div></div>`;
 };
+// 가운데 정렬 제목: H와 같은 글자 구성, 화면 가로 가운데에 놓고 1.25배 확대도 가운데 기준으로
+const HC = (t, sub, top, extra = "", width = "min(90vw,920px)") =>
+  `<div class="c${extra ? " " + extra : ""}" style="top:${top};width:${width}">${sub ? `<p class="t-xs" style="margin-bottom:10px">${sub}</p>` : ""}<div class="pair" style="transform-origin:center top"><p class="t-xl">${t}</p></div></div>`;
 // 방금 읽은 메모 / 사람들이 보는 곳 카드
 const CARD = (x, y, label, text, dx = 0, dy = 0) => `<div class="ncap" style="left:${X(x)};top:${Y(y)}${dx || dy ? `;transform:translate(${dx}px,${dy}px)` : ""}"><em>${label}</em><button class="pill ghost">${text}</button></div>`;
 
@@ -99,11 +102,11 @@ export const SLIDES = [
       <div class="row left" style="left:${X(121)};top:${Y(330)};transform:translateY(calc(-50% + 30px))"><button class="pill ghost" data-go="+1">I'll take it</button><button class="pill ghost" data-go="+1">Not now</button></div>` },
 
   // 묶어 두기 전에: 스쳐 간 메모를 출력했다가 내밀고, 받을지 고른다
-  { part: 2, label: "Group", status: "Bring back", intro: "group", splitAt: 2600, playFor: 18000, blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
+  { part: 2, label: "Group", status: "Bring back", intro: "group", splitAt: 2600, playFor: 18000, blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58, cue: ".read-one .pill", cueDur: 2400 },
     pulse: { p: 5.6, a: 0.35, v: 0 }, ring: { w: 0.12, s: 1 }, L: [],
     html: `${H("Here's one people walked past:<br><span class=\"ln\">‘The day someone said my name right’.</span>", "Bring back", "t-l", "break", "min(74vw,820px)")}
       <div class="print" style="left:${X(121)};top:${Y(440)}"><i></i><span>Printing...</span></div>
-      <div class="field read-pills"><div class="read-one" style="left:74%;top:58%;opacity:0"><em>Bottom right</em><button class="pill">The day someone said my name right</button></div></div>
+      <div class="field read-pills"><div class="read-one" style="left:79%;top:66%;opacity:0"><em>Bottom right</em><button class="pill">The day someone said my name right</button></div></div>
       <div class="row left later" style="left:${X(121)};top:${Y(440)}"><button class="pill light">Holding it out</button></div>
       <div class="row later" style="top:auto;bottom:84px;transform:translate(-50%,0)"><button class="pill light keep" data-go="+1">I'll take it</button><button class="pill" data-go="+1">Not now</button></div>` },
 
@@ -121,7 +124,7 @@ export const SLIDES = [
     pulse: { p: 5.0, a: 0.45, v: 1 }, ring: { w: 0.13, s: 1 }, L: [],
     html: `${H("“Can you look at the everyday ones first?”", "Heard")}` },
 
-  { part: 2, label: "Direction", status: "Group", intro: "direction", playFor: 7200, blob: { x: 0.16, y: -0.34, r: 0.38, m: 1.0 }, blob2: { x: 0.95, y: 0.02, r: 0.3, at: 4000, grow: 1400 }, blob3: { x: 0.6, y: 0.6, r: 0.24, at: 2200, grow: 1400 },
+  { part: 2, label: "Direction", status: "Group", intro: "direction", playFor: 7200, smooth: 2800, blob: { x: 0.16, y: -0.34, r: 0.38, m: 1.0 }, blob2: { x: 0.95, y: 0.02, r: 0.3, at: 4000, grow: 1400 }, blob3: { x: 0.6, y: 0.6, r: 0.24, at: 2200, grow: 1400 },
     pulse: { p: 5.6, a: 0.35, v: 0 }, ring: { w: 0.13, s: 1 }, L: [],
     html: `${H("<span class=\"ln\">Which note goes</span><br><span class=\"ln\">in which spot?</span>", "", "t-l", "break","min(72vw,680px)", "Tell me, and I'll pick it up and move it.")}
       <div class="float float-pills field"><button class="pill dir" data-at="400" style="left:20%;top:60%">Waiting can be rest<em class="badge">3</em></button><button class="pill dir" data-at="2200" style="left:57%;top:81%">Time spent getting lost<em class="badge">1</em></button><button class="pill dir" data-at="4000" style="left:80%;top:64%">Rest on the move<em class="badge">4</em></button></div>` },
@@ -129,10 +132,11 @@ export const SLIDES = [
   // 보류함 메모: 떼어 와서 → 묻고 → 붙인다
   // 보류 메모를 집어 든 뒤, 블롭이 좌우 링으로 갈라지며 어디에 둘지 묻는다
   { part: 2, label: "On hold", status: "Group", intro: "hold", splitAt: 3400, playFor: 16000, blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
-    rings: { blob: { x: -0.42, y: -0.2, r: 0.78, m: 0.35 }, blob2: { x: 1.42, y: -0.2, r: 0.78 } },
+    follow: { sel: ".pill.hold", dur: 3200 },
+    rings: { k: 0.4, blob: { x: -0.42, y: -0.2, r: 0.78, m: 0.35 }, blob2: { x: 1.42, y: -0.2, r: 0.78 } },
     pulse: { p: 5.9, a: 0.3, v: 0 }, ring: { w: 0.13, s: 1 }, L: [],
-    html: `${H("‘Time spent getting lost’ has been waiting on hold.", "Picking up ‘Time spent getting lost’ from the hold pile", "t-l", "hold-now")}
-      <div class="float float-pills hold-now"><button class="pill ghost hold" style="left:72%;top:58%">Time spent getting lost</button></div>
+    html: `${H("<span class=\"ln\">‘Time spent getting lost’</span><br><span class=\"ln\">has been waiting on hold.</span>", "Picking up ‘Time spent getting lost’ from the hold pile", "t-l", "hold-now break", "min(78vw,860px)")}
+      <div class="float float-pills hold-now"><button class="pill ghost hold" style="left:77%;top:58%">Time spent getting lost</button></div>
       <div class="later">${H("Is ‘Time spent getting lost’<br>closer to Waiting can be rest<br>or Rest on the move?", "", "t-l", "break", "min(78vw,860px)")}
       <div class="row" style="top:auto;bottom:84px;transform:translate(-50%,0)"><button class="pill light norush">No rush, I'll wait</button></div>
       <div class="row left" style="left:${X(121)};top:min(${Y(580)},calc(100% - 166px))"><button class="pill" data-go="+1">Waiting can be rest</button><button class="pill" data-go="+1">Rest on the move</button><button class="pill ghost" data-go="+1">Move it on the board</button></div></div>` },
@@ -141,12 +145,12 @@ export const SLIDES = [
   { part: 2, label: "Place", status: "Group", intro: "place", splitAt: 5200, playFor: 10800, blob: { x: 0.5, y: -0.05, r: 1.05, m: 0.5 },
     pulse: { p: 5.0, a: 0.4, v: 0 }, ring: { w: 0.13, s: 1 }, L: [],
     html: `${H("Where does ‘Time spent getting lost’ go now?", "No rush, I'll wait", "t-l", "place-now")}
-      <div class="row left place-now" style="left:${X(121)};top:${Y(400)}"><button class="pill ghost" data-go="+1">Waiting can be rest</button><button class="pill ghost" data-go="+1">Rest on the move</button><button class="pill ghost" data-go="+1">Keep it on hold</button></div>
+      <!-- 제목(작은 줄 + 세 줄 × 1.15 × 1.25배) 바로 아래 44px 띄워서: 화면 크기가 달라도 제목과 같은 간격을 지킨다 -->
+      <div class="row left place-now" style="left:${X(121)};top:calc(${Y(170)} + 97px + 4.3125 * clamp(34px, 4.6vw, 56px))"><button class="pill ghost" data-go="+1">Waiting can be rest</button><button class="pill ghost" data-go="+1">Rest on the move</button><button class="pill ghost" data-go="+1">Keep it on hold</button></div>
       <div class="later">${H("Looking again,<br>biggest impact first.", "", "t-xl", "break", "min(78vw,920px)")}
-      <div class="row left" style="left:${X(121)};top:${Y(430)}"><button class="pill rank" data-go="+1"><em class="badge lead">1</em>Waiting can be rest</button><button class="pill rank" data-go="+1"><em class="badge lead">2</em>Rest on the move</button></div>
-      <div class="row left" style="left:${X(121)};top:${Y(620)}"><button class="pill rank" data-go="+1"><em class="badge lead">3</em>Time spent getting lost</button></div></div>` },
+      <div class="row left" style="left:${X(121)};top:${Y(430)}"><button class="pill" data-go="+1">Waiting can be rest<em class="badge">1</em></button><button class="pill" data-go="+1">Rest on the move<em class="badge">2</em></button><button class="pill" data-go="+1">Time spent getting lost<em class="badge">3</em></button></div></div>` },
 
-  { part: 2, label: "Placed", status: "Group", blob: { x: 0.5, y: 0.4, r: 0.82, m: 0.5 },
+  { part: 2, label: "Placed", status: "Group", blob: { x: 0.5, y: 0.55, r: 0.82, m: 0.5 },
     pulse: { p: 5.6, a: 0.35, v: 0 }, ring: { w: 0.12, s: 1 }, L: [],
     html: `${H("Okay, it goes with Rest on the move.", "")}` },
 
@@ -154,9 +158,9 @@ export const SLIDES = [
   { part: 2, label: "Done", status: "", intro: "done", splitAt: 5200, playFor: 9800, blob: { x: 0.5, y: 0.145, r: 0.757, m: 1.1 },
     pulse: { p: 8.4, a: 0.3, v: 0 }, ring: { w: 0.145, s: 1 },
     L: [core()],
-    html: `${H("Done for now.", "‘Reading reviews’ got a second look today.", "t-xl", "done-now")}
-      <div class="row left done-now" style="left:${X(121)};top:${Y(380)}"><button class="pill">Waiting can be rest<em class="cnt">3</em></button><button class="pill">Rest on the move<em class="cnt">5</em></button></div>
-      <div class="row left done-now" style="left:${X(121)};top:${Y(470)}"><button class="pill ghost" data-go="0">Pass it to the next group →</button></div>
-      <div class="later">${H("Waiting for the<br>next group.", "Rest in Seoul, 2030", "t-xl", "break handoff", "min(78vw,920px)")}
-      <div class="row left" style="left:${X(121)};top:${Y(490)}"><button class="pill">Waiting can be rest<em class="badge">3</em></button><button class="pill">Rest on the move<em class="badge">5</em></button></div></div>` },
+    html: `${HC("Done for now.", "‘Reading reviews’ got a second look today.", "calc(36% + 50px)", "done-now")}
+      <div class="row done-now" style="top:calc(54% + 50px)"><button class="pill">Waiting can be rest<em class="cnt">3</em></button><button class="pill">Rest on the move<em class="cnt">5</em></button></div>
+      <div class="row done-now" style="top:calc(64% + 50px)"><button class="pill ghost" data-go="0">Pass it to the next group →</button></div>
+      <div class="later">${HC("Waiting for the<br>next group.", "Rest in Seoul, 2030", "calc(36% + 50px)", "break handoff")}
+      <div class="row" style="top:calc(62% + 50px)"><button class="pill">Waiting can be rest<em class="badge">3</em></button><button class="pill">Rest on the move<em class="badge">5</em></button></div></div>` },
 ];
