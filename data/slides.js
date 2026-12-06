@@ -83,9 +83,9 @@ export const SLIDES = [
   // 놓친 메모: 왼쪽을 보다가, 오른쪽 요소가 나올 때 블롭이 둘로 갈라지고, 그 모양 그대로 놓친 세 장으로 넘어간다
   { part: 2, label: "Missed", status: "Bring back", intro: "missed", blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58, at: 3400 }, blobFirst: { x: 0.14, y: -0.06, r: 0.68, m: 0.85 }, splitAt: 8600, playFor: 15500,
     pulse: { p: 5.9, a: 0.3, v: 0 }, ring: { w: 0.13, s: 1 }, L: [],
-    html: `<div class="a look-left" style="left:${X(121)};top:${Y(292)}"><p class="t-xs">Checking the left board</p></div>
-      <div class="row left look-left" style="left:${X(121)};top:${Y(384)}"><span class="lead">Seoul,</span><button class="pill">Too few places to rest</button><button class="pill">What gets in the way of rest</button></div>
-      <div class="a look-left" style="left:${X(121)};top:${Y(456)}"><p class="t-xs">9 of 12 read</p></div>
+    html: `<div class="a look-left" style="left:${X(121)};top:${Y(292)}"><p class="t-l">Checking the left board</p></div>
+      <div class="row left look-left" style="left:${X(121)};top:${Y(384)}"><span class="lead seoul">Seoul is</span><button class="pill">Too few places to rest</button><button class="pill">What gets in the way of rest</button></div>
+      <div class="a look-left" style="left:${X(121)};top:${Y(442)}"><p class="t-xs">9 of 12 read</p></div>
       <div class="a look-right" style="right:${X(120)};top:${Y(470)};text-align:right"><p class="t-l">Where you're looking</p></div>
       <div class="row right look-right" style="right:${X(120)};top:${Y(560)}"><button class="pill">Urban plants and daylight</button><button class="pill ghost">+ Still adding</button></div>
       <div class="a look-right" style="right:${X(120)};top:${Y(618)};text-align:right"><p class="t-xs">Leaving this spot in 3:12</p></div>
