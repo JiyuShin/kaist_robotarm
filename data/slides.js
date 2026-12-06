@@ -131,8 +131,7 @@ export const SLIDES = [
 
   // 보류함 메모: 떼어 와서 → 묻고 → 붙인다
   // 보류 메모를 집어 든 뒤, 블롭이 좌우 링으로 갈라지며 어디에 둘지 묻는다
-  { part: 2, label: "On hold", status: "Group", intro: "hold", splitAt: 3400, playFor: 16000, blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
-    follow: { sel: ".pill.hold", dur: 3200 },
+  { part: 2, label: "On hold", status: "Group", intro: "hold", splitAt: 3400, playFor: 16000, smooth: 3000, blob: { x: 0.1, y: -0.56, r: 0.515, m: 1.0 }, blob2: { x: 1.0, y: 0.17, r: 0.58 },
     rings: { k: 0.4, blob: { x: -0.42, y: -0.2, r: 0.78, m: 0.35 }, blob2: { x: 1.42, y: -0.2, r: 0.78 } },
     pulse: { p: 5.9, a: 0.3, v: 0 }, ring: { w: 0.13, s: 1 }, L: [],
     html: `${H("<span class=\"ln\">‘Time spent getting lost’</span><br><span class=\"ln\">has been waiting on hold.</span>", "Picking up ‘Time spent getting lost’ from the hold pile", "t-l", "hold-now break", "min(78vw,860px)")}
