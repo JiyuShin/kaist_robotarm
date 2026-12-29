@@ -1,0 +1,12 @@
+{
+  "start": {
+    "sig": "8d950e8379c5",
+    "prompt": "Soft warm interface start chime, gentle two-note rising bell with a light airy synth shimmer, clean, minimal, friendly, short tail",
+    "seconds": 1
+  },
+  "done": {
+    "sig": "39425d1a47d4",
+    "prompt": "Soft calm interface completion chime, gentle descending three-note glass bell over a warm pad, peaceful, minimal, friendly, short tail",
+    "seconds": 1.5
+  }
+}

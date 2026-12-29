@@ -62,6 +62,7 @@ export const SLIDES = [
     part: 1,
     label: "Listening",
     status: "Listening",
+    sfx: "start", // 시작음: Waiting에서 넘어오며 지평선이 밝아질 때 (data/sfx.js)
     listening: true,
     playFor: 8500,
     blob: { x: 0.5, y: 0.145, r: 0.757, m: 1.1 },
@@ -362,6 +363,7 @@ export const SLIDES = [
     part: 2,
     label: "Done",
     status: "",
+    sfx: "done", // 끝음: Done으로 넘어갈 때
     intro: "done",
     splitAt: 5200,
     playFor: 9800,

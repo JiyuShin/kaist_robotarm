@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/router";
 import { SLIDES } from "@/data/slides";
 import { mountRobotDisplay, readDwell } from "@/lib/robotDisplay";
+import { cleanRoom, joinRoom, newRoom, remoteConfigured } from "@/lib/remote";
+import RemoteStart from "@/components/RemoteStart";
+import { onVoiceEdits, voiceEdits } from "@/lib/robotVoice";
+import { exportEdits } from "@/lib/voiceStore";
+import { lineInfo, generateLine, setLineAt, resetLine, previewLine } from "@/lib/voiceEdit";
 
 // 전체 속도: 1 = 기본, 0.8 = 20% 느리게, 1.2 = 20% 빠르게. 장면 시간·대기·화면 애니메이션·배경이 함께 바뀐다
 // (?panel의 속도 버튼은 이 값에서 시작해 그때그때 바꾸는 것)
@@ -18,11 +24,16 @@ function prevLive(i) {
   for (let n = i - 1; n >= 0; n--) if (!SLIDES[n].off) return n;
   return -1;
 }
-function dwellOf(s) {
+function dwellOf(s, engine) {
   let ms = 4200;
   if (s.splitAt) ms = Math.max(ms, s.splitAt + 2200);
   if (s.playFor) ms = Math.max(ms, s.playFor);
   if (s.count) ms = Math.max(ms, readDwell(s));
+  // 목소리: Listening은 인사를 다 말한 만큼 뒤로 밀리고, 어느 장면이든 마지막 대사가 끝나기 전에는 넘어가지 않는다
+  if (engine) {
+    const i = SLIDES.indexOf(s);
+    ms = Math.max(ms + engine.lead(i), engine.voiceHold(i));
+  }
   return ms;
 }
 
@@ -62,10 +73,24 @@ export default function RobotDisplay() {
   const [engine, setEngine] = useState(null);
   const [panel, setPanel] = useState(false);
   const [speed, setSpeed] = useState(SPEED);
+  const [room, setRoom] = useState(null);   // ?room=… : 폰 리모컨(/control?room=…)과 연결
+  const [remote, setRemote] = useState({ status: "connecting", phones: 0 });
+  const [begun, setBegun] = useState(false);   // 시작 창에서 '시작하기'를 눌렀다 (이 클릭으로 소리가 열린다)
 
+  const router = useRouter();
   useEffect(() => {
-    setPanel(new URLSearchParams(location.search).has("panel"));
-  }, []);
+    if (!router.isReady) return;   // Next가 첫 로딩 직후 주소를 다시 쓰므로, 그 뒤에 읽고 바꾼다
+    const q = new URLSearchParams(location.search);
+    setPanel(q.has("panel"));
+    // ?remote: 새 방을 만들어 주소를 ?room=… 으로 바꾼다 (새로고침해도 같은 방)
+    let r = cleanRoom(q.get("room"));
+    if (!r && q.has("remote")) {
+      r = newRoom();
+      const { remote: _, ...rest } = router.query;
+      router.replace({ pathname: router.pathname, query: { ...rest, room: r } }, undefined, { shallow: true });
+    }
+    setRoom(r);
+  }, [router.isReady]);
 
   useEffect(() => {
     let engine = null, cancelled = false;
@@ -81,6 +106,7 @@ export default function RobotDisplay() {
           hint: hintRef.current,
           listen: listenRef.current,
           start: nowRef.current,
+          muted: new URLSearchParams(location.search).has("mute"),   // ?mute: 목소리 없이 시작 (리모컨·패널에서 켤 수 있다)
           onStep: (i) => { nowRef.current = i; setNow(i); },
         });
         engineRef.current = engine;
@@ -106,7 +132,7 @@ export default function RobotDisplay() {
       const btn = document.querySelector(".steps [aria-current=step]");
       if (btn) {
         const { i, age } = engine.scene();
-        const p = Math.min(1, Math.max(0, age / dwellOf(SLIDES[i])));
+        const p = Math.min(1, Math.max(0, age / dwellOf(SLIDES[i], engine)));
         btn.style.setProperty("--p", p.toFixed(4));
       }
       raf = requestAnimationFrame(draw);
@@ -125,13 +151,14 @@ export default function RobotDisplay() {
       if (!playRef.current) return;
       if (next < 0) { playRef.current = false; setPlaying(false); return; }
       engineRef.current?.go(next);
-    }, Math.max(0, dwellOf(SLIDES[now]) - age) / speed);
+    }, Math.max(0, dwellOf(SLIDES[now], engineRef.current) - age) / speed);
     return () => clearTimeout(id);
   }, [playing, now, speed]);
 
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      if (e.target.closest?.("input, textarea")) return;
       playRef.current = false;
       setPlaying(false);
       engineRef.current?.setPaused(false);   // 화살표로 옮기면 멈춤도 풀고 그 장면을 보여 준다
@@ -164,6 +191,63 @@ export default function RobotDisplay() {
   const goPrev = () => { const p = prevLive(now); if (p >= 0) { unpause(); engineRef.current?.go(p); } };
   const goNext = () => { const n = nextLive(now); if (n >= 0) { unpause(); engineRef.current?.go(n); } };
 
+  // 재생/일시정지를 원하는 쪽으로 (리모컨은 토글이 아니라 상태로 보낸다: 두 번 눌려도 어긋나지 않게)
+  const setPlay = (want) => { if (!!want !== playRef.current) togglePlay(); };
+  const goStep = (i) => { stopPlay(); engineRef.current?.setAuto(false); unpause(); engineRef.current?.go(i, true); };
+
+  // ───────── 리모컨 (폰 /control?room=…) ─────────
+  // 폰이 보낸 명령을 이 화면에서 실행하고, 지금 상태를 폰으로 보낸다 (폰이 접속해 있을 때만)
+  const live = useRef({});
+  live.current = { now, playing, paused, speed, begun, setPlay, goStep, goPrev, goNext, setSpeed };
+  const pushState = useRef(null);
+  // 장면·재생·속도가 바뀌면 바로 폰에 알린다 (주기 전송을 기다리지 않고)
+  useEffect(() => { pushState.current?.(); }, [now, playing, paused, speed, begun]);
+  useEffect(() => {
+    if (!engine || !room || !remoteConfigured()) return;
+    let link = null, controls = 0, alive = true;
+    const voice = engine.voice;
+    const snapshot = () => {
+      const L = live.current, s = SLIDES[L.now], sc = engine.scene();
+      return {
+        i: L.now, label: s.label, status: s.status,
+        steps: SLIDES.map((x, i) => (x.off ? null : { i, label: x.label, part: x.part })).filter(Boolean),
+        playing: L.playing, paused: L.paused, speed: L.speed,
+        muted: voice ? voice.muted() : true, volume: voice ? voice.volume() : 0,
+        unlocked: voice ? voice.unlocked() : false, speaking: voice ? voice.speaking() : false, begun: live.current.begun,
+        age: sc.age, dwell: dwellOf(s, engine), lines: lineInfo(s.label), edits: voiceEdits().length, t: Date.now(),
+      };
+    };
+    const sendState = () => { if (link && controls) link.send("state", snapshot()); };
+    pushState.current = sendState;
+    const result = (key, r) => { link?.send("line:result", { key, ...r }); sendState(); };
+    const handle = async (e, d = {}) => {
+      const L = live.current;
+      if (e === "hello") return sendState();
+      if (e === "play") L.setPlay(true);
+      else if (e === "pause") L.setPlay(false);
+      else if (e === "go" && Number.isInteger(d.i) && SLIDES[d.i] && !SLIDES[d.i].off) L.goStep(d.i);
+      else if (e === "prev") L.goPrev();
+      else if (e === "next") L.goNext();
+      else if (e === "speed" && Number(d.v) > 0) L.setSpeed(Number(d.v));
+      else if (e === "mute") voice?.setMuted(!!d.v);
+      else if (e === "volume") voice?.setVolume(d.v);
+      else if (e === "line:make") { link?.send("line:result", { key: d.key, ok: true, busy: true, msg: "만드는 중…" }); return result(d.key, await generateLine(d.key, d.text, d.at)); }
+      else if (e === "line:at") return result(d.key, await setLineAt(d.key, d.at));
+      else if (e === "line:reset") return result(d.key, await resetLine(d.key));
+      else if (e === "line:listen") return result(d.key, await previewLine(d.key, voice ? voice.volume() : 1));
+      else if (e === "export") { if (voiceEdits().length) exportEdits(voiceEdits()); return result(null, { ok: true, msg: "PC에 파일을 내려받았습니다" }); }
+      setTimeout(sendState, 60);   // 바뀐 상태가 반영된 뒤
+    };
+    joinRoom(room, "screen", {
+      onMessage: (e, d) => { handle(e, d); },
+      onPeers: (p) => { controls = p.control; setRemote((x) => ({ ...x, phones: p.control })); sendState(); },
+      onStatus: (st) => setRemote((x) => ({ ...x, status: st })),
+    }).then((l) => { if (alive) link = l; else l.close(); });
+    const beat = setInterval(sendState, 800);
+    const off = onVoiceEdits(() => sendState());
+    return () => { alive = false; pushState.current = null; clearInterval(beat); off(); link?.close(); };
+  }, [engine, room]);
+
   // 전시 화면이 실수로 확대·축소되지 않게 막는다 (Cmd/Ctrl + 0으로 되돌리는 것은 그대로 둔다)
   useEffect(() => {
     const onKey = (e) => {
@@ -174,7 +258,7 @@ export default function RobotDisplay() {
     };
     const onGesture = (e) => e.preventDefault();
     // 손가락으로 끌어도 페이지가 따라 움직이지 않게 (탭·버튼 누르기는 그대로)
-    const onTouchMove = (e) => { if (e.cancelable) e.preventDefault(); };
+    const onTouchMove = (e) => { if (e.target.closest?.(".vl")) return; if (e.cancelable) e.preventDefault(); };   // 패널의 대사 목록은 스크롤된다
     addEventListener("touchmove", onTouchMove, { passive: false });
     addEventListener("keydown", onKey);
     addEventListener("wheel", onWheel, { passive: false });
@@ -197,7 +281,7 @@ export default function RobotDisplay() {
         <div className="top">
           <span className="status" id="status" ref={statusRef} />
         </div>
-        <StepNav now={now} playing={playing} onPlay={togglePlay} onGo={(i) => { stopPlay(); engineRef.current?.setAuto(false); unpause(); engineRef.current?.go(i, true); }} />
+        <StepNav now={now} playing={playing} onPlay={togglePlay} onGo={goStep} />
         <div id="layer" ref={layerRef} />
         <div className="bottom">
           <span className="hint" id="hint" ref={hintRef} />
@@ -216,13 +300,25 @@ export default function RobotDisplay() {
           </div>
         </div>
       </div>
+      {room && !begun ? (
+        <RemoteStart
+          room={room}
+          status={remote.status}
+          phones={remote.phones}
+          configured={remoteConfigured()}
+          onStart={(full) => {
+            if (full) document.documentElement.requestFullscreen?.().catch(() => {});
+            setBegun(true);
+          }}
+        />
+      ) : null}
       {panel ? (
         <ScenarioPanel
           engine={engine}
           now={now}
           playing={playing}
           speed={speed}
-          dwell={dwellOf(SLIDES[now])}
+          dwell={dwellOf(SLIDES[now], engine)}
           canPrev={prevLive(now) >= 0}
           canNext={nextLive(now) >= 0}
           onPrev={goPrev}

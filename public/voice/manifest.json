@@ -1,0 +1,80 @@
+{
+  "Listening": {
+    "id": "listening",
+    "sig": "7218312e27c9",
+    "text": "Hi, I'm the robot on this board. What shall we talk about today?",
+    "ms": 3390
+  },
+  "Refine": {
+    "id": "refine",
+    "sig": "37b36524bbcb",
+    "text": "What would you like to talk about on this topic? Just say it freely.",
+    "ms": 3901
+  },
+  "Notes": {
+    "id": "notes",
+    "sig": "99a07d21ae9e",
+    "text": "Write your ideas on post-its and stick them on the board. I'll read them as you go.",
+    "ms": 4551
+  },
+  "Pushed": {
+    "id": "pushed",
+    "sig": "36703d3d0039",
+    "text": "Someone is below me. I'll wait, and move again when the space is clear.",
+    "ms": 4180
+  },
+  "Follow": {
+    "id": "follow",
+    "sig": "91cc16f83360",
+    "text": "Now I'm looking at the right side.",
+    "ms": 1997
+  },
+  "Missed": {
+    "id": "missed",
+    "sig": "dd811e084a92",
+    "text": "'Reading reviews' hasn't been seen in a while. I brought out three notes that were missed.",
+    "ms": 4923
+  },
+  "Group": {
+    "id": "group",
+    "sig": "da2ecef1bce8",
+    "text": "Here's one people walked past: 'The day someone said my name right.' Would you like to take it?",
+    "ms": 5480
+  },
+  "Direction": {
+    "id": "direction",
+    "sig": "ebbe1d76fab5",
+    "text": "Which note goes in which spot? Tell me, and I'll pick it up and move it.",
+    "ms": 4226
+  },
+  "On hold": {
+    "id": "on-hold",
+    "sig": "c88be1983fee",
+    "text": "'Time spent getting lost' has been waiting on hold. Is it closer to Waiting can be rest, or Rest on the move?",
+    "ms": 6687
+  },
+  "Place": {
+    "id": "place",
+    "sig": "eef4204f5ac3",
+    "text": "Looking again, biggest impact first.",
+    "ms": 2554
+  },
+  "Placed": {
+    "id": "placed",
+    "sig": "3d8fd228787d",
+    "text": "Okay, it goes with Rest on the move.",
+    "ms": 2229
+  },
+  "Done": {
+    "id": "done",
+    "sig": "33bd9e9bac70",
+    "text": "Done for now. 'Reading reviews' got a second look today.",
+    "ms": 3204
+  },
+  "Done 2": {
+    "id": "done-2",
+    "sig": "3c46e12b0b7f",
+    "text": "Waiting for the next group.",
+    "ms": 1533
+  }
+}

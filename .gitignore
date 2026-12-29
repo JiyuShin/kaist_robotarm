@@ -6,3 +6,6 @@
 *.log
 .env*.local
 .vercel
+
+# 목소리 후보 샘플 (scripts/voice-samples.mjs 결과)
+voice-samples/
