@@ -1553,29 +1553,16 @@ html:has(.ctl) body {
   background: rgba(247, 163, 198, 0.18);
   color: #f7a3c6;
 }
-/* 진행 막대 + 탐색: 손가락으로 잡기 쉽게 높이는 넉넉히, 보이는 선은 얇게 */
-.ctl-seek {
-  margin: 8px 0 10px;
-}
-.ctl-bar {
-  position: relative;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  touch-action: none;
-  cursor: pointer;
+/* 진행 막대 (보기만) */
+.ctl-prog {
+  margin: 12px 0 14px;
 }
 .ctl-track {
   display: block;
-  width: 100%;
   height: 4px;
   border-radius: 4px;
   background: var(--line);
   overflow: hidden;
-  transition: height 0.2s;
-}
-.ctl-bar.drag .ctl-track {
-  height: 8px;
 }
 .ctl-track i {
   display: block;
@@ -1584,33 +1571,25 @@ html:has(.ctl) body {
   transform: scaleX(0);
   transform-origin: left;
 }
-.ctl-thumb {
-  position: absolute;
-  left: calc(var(--p, 0) * 100%);
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  margin: -8px 0 0 -8px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-  transform: scale(0.75);
-  transition: transform 0.2s;
-}
-.ctl-bar.drag .ctl-thumb {
-  transform: scale(1.15);
-}
 .ctl-time {
-  display: flex;
-  gap: 4px;
+  margin-top: 6px;
   color: var(--mute);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.ctl-time em {
-  margin-left: auto;
-  font-style: normal;
-  color: #f7a3c6;
+/* 재생 방식: 재생 카드 맨 위 */
+.ctl-seg.ctl-mode {
+  margin-bottom: 16px;
+}
+.ctl-seg.ctl-mode button {
+  min-height: 40px;
+  font-size: 15px;
+}
+.ctl-now .ctl-steps {
+  margin-top: 16px;
+}
+.ctl-now .ctl-opt {
+  margin-top: 14px;
 }
 .ctl-tr {
   display: flex;
@@ -2060,14 +2039,7 @@ html:has(.ctl) body {
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: none;
-}
-.ctl-sim span {
-  position: absolute;
-  left: 10px;
-  bottom: 7px;
-  font-size: 10px;
-  color: rgba(245, 243, 248, 0.38);
+  /* 시점 고정: 화면을 끌면 페이지가 스크롤된다 */
   pointer-events: none;
 }
 .ctl-cap {

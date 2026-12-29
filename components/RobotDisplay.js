@@ -75,7 +75,7 @@ export default function RobotDisplay() {
   const [speed, setSpeed] = useState(SPEED);
   // 재생 방식: all = 처음부터 끝 장면까지 이어서 / single = 한 장면만 틀고 그 장면 끝에서 멈춘다
   const [mode, setMode] = useState("all");
-  const [seekN, setSeekN] = useState(0);   // 탐색이 끝날 때마다 늘어난다 (남은 재생 시간을 다시 잰다)
+  const [enterN, setEnterN] = useState(0);   // 장면 화면이 들어올 때마다 늘어난다 (남은 재생 시간을 다시 잰다)
   const [room, setRoom] = useState(null);   // ?room=… : 폰 리모컨(/control?room=…)과 연결
   const [remote, setRemote] = useState({ status: "connecting", phones: 0 });
   const [begun, setBegun] = useState(false);   // 시작 창에서 '시작하기'를 눌렀다 (이 클릭으로 소리가 열린다)
@@ -111,8 +111,7 @@ export default function RobotDisplay() {
           start: nowRef.current,
           muted: new URLSearchParams(location.search).has("mute"),   // ?mute: 목소리 없이 시작 (리모컨·패널에서 켤 수 있다)
           onStep: (i) => { nowRef.current = i; setNow(i); },
-          onSeek: () => setSeekN((n) => n + 1),
-          onEnter: () => setSeekN((n) => n + 1),   // 장면 화면이 실제로 들어온 순간부터 머무는 시간을 다시 잰다
+          onEnter: () => setEnterN((n) => n + 1),   // 장면 화면이 실제로 들어온 순간부터 머무는 시간을 다시 잰다
         });
         engineRef.current = engine;
         setEngine(engine);
@@ -159,7 +158,7 @@ export default function RobotDisplay() {
       engineRef.current?.go(next);
     }, Math.max(0, dwellOf(SLIDES[now], engineRef.current) - age) / speed);
     return () => clearTimeout(id);
-  }, [playing, now, speed, mode, seekN]);
+  }, [playing, now, speed, mode, enterN]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -196,8 +195,16 @@ export default function RobotDisplay() {
     else if (nextLive(now) < 0 && ended) engine.go(0);
   };
   // 패널의 이전·다음: 재생 중이면 재생은 이어지고, 멈춰 있었으면 멈춤을 풀고 그 장면을 보여 준다
-  const goPrev = () => { const p = prevLive(now); if (p >= 0) { if (mode === "single") return goStep(p); unpause(); engineRef.current?.go(p); } };
-  const goNext = () => { const n = nextLive(now); if (n >= 0) { if (mode === "single") return goStep(n); unpause(); engineRef.current?.go(n); } };
+  // 이전·다음: 장면만 옮긴다 (자동 재생은 멈춘다. 이어서 틀려면 재생 버튼)
+  const moveTo = (i) => {
+    if (i < 0) return;
+    stopPlay();
+    engineRef.current?.setAuto(false);
+    unpause();
+    engineRef.current?.go(i);
+  };
+  const goPrev = () => moveTo(prevLive(now));
+  const goNext = () => moveTo(nextLive(now));
 
   // 재생/일시정지를 원하는 쪽으로 (리모컨은 토글이 아니라 상태로 보낸다: 두 번 눌려도 어긋나지 않게)
   const setPlay = (want) => { if (!!want !== playRef.current) togglePlay(); };
@@ -208,22 +215,15 @@ export default function RobotDisplay() {
     engineRef.current?.go(i, true);
     if (mode === "single") { playRef.current = true; setPlaying(true); } else stopPlay();
   };
-  // 탐색: 지금 장면의 ms 지점으로 (장면 끝 조금 앞까지)
-  const seekTo = (ms) => {
-    const engine = engineRef.current;
-    if (!engine) return;
-    const dwell = dwellOf(SLIDES[now], engine);
-    engine.seek(Math.max(0, Math.min(Number(ms) || 0, dwell - 200)));
-    if (mode === "single" && !paused && !playRef.current) { playRef.current = true; setPlaying(true); }
-  };
+
 
   // ───────── 리모컨 (폰 /control?room=…) ─────────
   // 폰이 보낸 명령을 이 화면에서 실행하고, 지금 상태를 폰으로 보낸다 (폰이 접속해 있을 때만)
   const live = useRef({});
-  live.current = { now, playing, paused, speed, begun, mode, setPlay, goStep, goPrev, goNext, setSpeed, setMode, seekTo };
+  live.current = { now, playing, paused, speed, begun, mode, setPlay, goStep, goPrev, goNext, setSpeed, setMode };
   const pushState = useRef(null);
   // 장면·재생·속도가 바뀌면 바로 폰에 알린다 (주기 전송을 기다리지 않고)
-  useEffect(() => { pushState.current?.(); }, [now, playing, paused, speed, begun, mode, seekN]);
+  useEffect(() => { pushState.current?.(); }, [now, playing, paused, speed, begun, mode, enterN]);
   useEffect(() => {
     if (!engine || !room || !remoteConfigured()) return;
     let link = null, controls = 0, alive = true;
@@ -233,7 +233,7 @@ export default function RobotDisplay() {
       return {
         i: L.now, label: s.label, status: s.status,
         steps: SLIDES.map((x, i) => (x.off ? null : { i, label: x.label, part: x.part })).filter(Boolean),
-        playing: L.playing, paused: L.paused, speed: L.speed, mode: L.mode, seeking: engine.seeking(),
+        playing: L.playing, paused: L.paused, speed: L.speed, mode: L.mode,
         muted: voice ? voice.muted() : true, volume: voice ? voice.volume() : 0,
         unlocked: voice ? voice.unlocked() : false, speaking: voice ? voice.speaking() : false, begun: live.current.begun,
         age: sc.age, dwell: dwellOf(s, engine), lines: lineInfo(s.label), edits: voiceEdits().length, t: Date.now(),
@@ -252,7 +252,6 @@ export default function RobotDisplay() {
       else if (e === "next") L.goNext();
       else if (e === "speed" && Number(d.v) > 0) L.setSpeed(Number(d.v));
       else if (e === "mode" && (d.v === "all" || d.v === "single")) L.setMode(d.v);
-      else if (e === "seek") L.seekTo(d.ms);
       else if (e === "mute") voice?.setMuted(!!d.v);
       else if (e === "volume") voice?.setVolume(d.v);
       else if (e === "line:make") { link?.send("line:result", { key: d.key, ok: true, busy: true, msg: "만드는 중…" }); return result(d.key, await generateLine(d.key, d.text, d.at)); }

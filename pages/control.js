@@ -135,7 +135,7 @@ function Remote({ room }) {
   const ageNow = useRef(() => {
     const x = stRef.current;
     if (!x) return 0;
-    return x.age + (x.paused || x.seeking ? 0 : (performance.now() - recv.current) * x.speed);
+    return x.age + (x.paused ? 0 : (performance.now() - recv.current) * x.speed);
   }).current;
   const simScene = useRef(() => ({ i: stRef.current?.i ?? 0, age: ageNow() })).current;
   const simSpeed = useRef(() => stRef.current?.speed || 1).current;
@@ -180,44 +180,29 @@ function Remote({ room }) {
 
       {online ? (
         <>
+          {/* 재생: 방식 → 지금 장면·진행 → 이전/재생/다음 → 장면 고르기 → 속도 */}
           <section className="ctl-card ctl-now">
+            <div className="ctl-seg ctl-mode" role="group" aria-label="재생 방식">
+              <button type="button" aria-pressed={st.mode === "all"} onClick={() => send("mode", { v: "all" })}>전체 이어서</button>
+              <button type="button" aria-pressed={st.mode === "single"} onClick={() => send("mode", { v: "single" })}>한 장면만</button>
+            </div>
             <div className="ctl-now-t">
               <span className="ctl-n">{pos + 1}<i> / {st.steps.length}</i></span>
               <b>{st.label}</b>
               {st.status ? <span className="ctl-st">{st.status}</span> : null}
               {st.speaking ? <span className="ctl-say">말하는 중</span> : null}
             </div>
-            <SeekBar getAge={ageNow} dwell={st.dwell} seeking={st.seeking} onSeek={(ms) => send("seek", { ms })} />
+            <Progress getAge={ageNow} dwell={st.dwell} />
             <div className="ctl-tr">
-              <button type="button" onClick={() => send("prev")} disabled={pos <= 0} aria-label="이전">◀︎◀︎</button>
+              <button type="button" onClick={() => send("prev")} disabled={pos <= 0} aria-label="이전 장면으로 이동">◀︎◀︎</button>
               <button type="button" className="ctl-play" onClick={() => send(st.playing ? "pause" : "play")} aria-label={st.playing ? "일시정지" : "재생"}>{st.playing ? "❚❚" : "▶︎"}</button>
-              <button type="button" onClick={() => send("next")} disabled={pos >= st.steps.length - 1} aria-label="다음">▶︎▶︎</button>
+              <button type="button" onClick={() => send("next")} disabled={pos >= st.steps.length - 1} aria-label="다음 장면으로 이동">▶︎▶︎</button>
               <button type="button" className="ctl-again" onClick={() => send("go", { i: st.i })}>이 장면 다시</button>
             </div>
-          </section>
-
-          <section className="ctl-card ctl-simcard">
-            <div className="ctl-row ctl-simhead">
-              <span className="ctl-k">현장 시뮬레이션</span>
-              <button type="button" className={sim ? "ctl-sw on" : "ctl-sw"} aria-pressed={sim} onClick={() => setSim((v) => !v)}>{sim ? "켜짐" : "꺼짐"}</button>
-            </div>
-            {sim ? <RemoteSim getScene={simScene} getSpeed={simSpeed} /> : null}
-            <p className="ctl-cap">{CAPTION[st.label] ?? ""}</p>
-          </section>
-
-          <section className="ctl-steps">
-            {st.steps.map((x) => (
-              <button type="button" key={x.i} aria-current={x.i === st.i ? "step" : undefined} className={x.part === 1 ? "p1" : undefined} onClick={() => send("go", { i: x.i })}>{x.label}</button>
-            ))}
-          </section>
-
-          <section className="ctl-card ctl-opts">
-            <div className="ctl-opt">
-              <span className="ctl-k">재생</span>
-              <div className="ctl-seg">
-                <button type="button" aria-pressed={st.mode === "all"} onClick={() => send("mode", { v: "all" })}>전체 이어서</button>
-                <button type="button" aria-pressed={st.mode === "single"} onClick={() => send("mode", { v: "single" })}>한 장면만</button>
-              </div>
+            <div className="ctl-steps">
+              {st.steps.map((x) => (
+                <button type="button" key={x.i} aria-current={x.i === st.i ? "step" : undefined} className={x.part === 1 ? "p1" : undefined} onClick={() => send("go", { i: x.i })}>{x.label}</button>
+              ))}
             </div>
             <div className="ctl-opt">
               <span className="ctl-k">속도</span>
@@ -225,6 +210,9 @@ function Remote({ room }) {
                 {SPEEDS.map((v) => <button type="button" key={v} aria-pressed={st.speed === v} onClick={() => send("speed", { v })}>{v}×</button>)}
               </div>
             </div>
+          </section>
+
+          <section className="ctl-card ctl-opts">
             <div className="ctl-opt">
               <span className="ctl-k">소리</span>
               <button type="button" className={st.muted ? "ctl-sw" : "ctl-sw on"} aria-pressed={!st.muted} onClick={() => send("mute", { v: !st.muted })}>{st.muted ? "꺼짐" : "켜짐"}</button>
@@ -236,6 +224,15 @@ function Remote({ room }) {
               />
               <span className="ctl-vol">{Math.round((vol ?? st.volume) * 100)}</span>
             </div>
+          </section>
+
+          <section className="ctl-card ctl-simcard">
+            <div className="ctl-row ctl-simhead">
+              <span className="ctl-k">현장 시뮬레이션</span>
+              <button type="button" className={sim ? "ctl-sw on" : "ctl-sw"} aria-pressed={sim} onClick={() => setSim((v) => !v)}>{sim ? "켜짐" : "꺼짐"}</button>
+            </div>
+            {sim ? <RemoteSim getScene={simScene} getSpeed={simSpeed} /> : null}
+            <p className="ctl-cap">{CAPTION[st.label] ?? ""}</p>
           </section>
 
           <section className="ctl-lines">
@@ -269,62 +266,41 @@ function Remote({ room }) {
   );
 }
 
-// 진행 막대 + 탐색: 끌거나 눌러서 지금 장면의 그 지점으로 (PC는 그 지점까지 빠르게 감는다)
-function SeekBar({ getAge, dwell, seeking, onSeek }) {
-  const barRef = useRef(null), fillRef = useRef(null), curRef = useRef(null);
-  const [drag, setDragState] = useState(null);   // 끄는 중인 지점(ms)
-  const dragRef = useRef(null);
-  // 짧게 탭하면 누르고 떼는 사이에 화면이 다시 그려지지 않으므로, 지점은 ref에 바로 적는다
-  const setDrag = (v) => { dragRef.current = v; setDragState(v); };
+// 진행 막대: 지금 장면이 얼마나 흘렀는지 (보기만 한다)
+function Progress({ getAge, dwell }) {
+  const fillRef = useRef(null), curRef = useRef(null);
   useEffect(() => {
     let raf = 0;
     const draw = () => {
-      const ms = dragRef.current ?? getAge();
-      const p = Math.min(1, Math.max(0, ms / dwell));
-      if (fillRef.current) fillRef.current.style.transform = `scaleX(${p})`;
-      if (barRef.current) barRef.current.style.setProperty("--p", p.toFixed(4));
+      const ms = getAge();
+      if (fillRef.current) fillRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, ms / dwell))})`;
       if (curRef.current) curRef.current.textContent = (Math.min(ms, dwell) / 1000).toFixed(1);
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
   }, [dwell, getAge]);
-  const at = (e) => {
-    const r = barRef.current.getBoundingClientRect();
-    return Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dwell);
-  };
   return (
-    <div className="ctl-seek">
-      <div
-        ref={barRef}
-        className={drag != null ? "ctl-bar drag" : "ctl-bar"}
-        role="slider" aria-label="장면 안에서 이동" aria-valuemin={0} aria-valuemax={Math.round(dwell)}
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(at(e)); }}
-        onPointerMove={(e) => { if (dragRef.current != null) setDrag(at(e)); }}
-        onPointerUp={(e) => { if (dragRef.current != null) { onSeek(at(e)); setTimeout(() => setDrag(null), 250); } }}
-        onPointerCancel={() => setDrag(null)}
-      >
-        <span className="ctl-track"><i ref={fillRef} /></span>
-        <b className="ctl-thumb" />
-      </div>
-      <div className="ctl-time"><span ref={curRef}>0.0</span> / {(dwell / 1000).toFixed(1)}초{seeking ? <em>감는 중…</em> : null}</div>
+    <div className="ctl-prog">
+      <span className="ctl-track"><i ref={fillRef} /></span>
+      <div className="ctl-time"><span ref={curRef}>0.0</span> / {(dwell / 1000).toFixed(1)}초</div>
     </div>
   );
 }
 
-// 현장 3D: ?panel과 같은 시뮬레이션을 PC의 장면·시간에 맞춰 폰에서 그린다
+// 현장 3D: ?panel과 같은 시뮬레이션을 PC의 장면·시간에 맞춰 폰에서 그린다 (시점 고정)
 function RemoteSim({ getScene, getSpeed }) {
   const ref = useRef(null);
   useEffect(() => {
     let site = null, alive = true;
     import("@/lib/siteScene").then(({ mountSiteScene }) => {
       if (!alive || !ref.current) return;
-      site = mountSiteScene({ canvas: ref.current, getScene, getSpeed });
+      site = mountSiteScene({ canvas: ref.current, getScene, getSpeed, orbit: false });
       site.setVisible(true);
     });
     return () => { alive = false; site?.destroy(); };
   }, [getScene, getSpeed]);
-  return <div className="ctl-sim"><canvas ref={ref} /><span>끌어서 돌려 보기 · 두 번 눌러 처음 각도</span></div>;
+  return <div className="ctl-sim"><canvas ref={ref} /></div>;
 }
 
 // 남은 사용량: ElevenLabs 크레딧(서버 /api/usage) · Supabase 메시지(이 연결에서 센 수 + 대시보드 링크)
