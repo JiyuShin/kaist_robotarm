@@ -1553,19 +1553,64 @@ html:has(.ctl) body {
   background: rgba(247, 163, 198, 0.18);
   color: #f7a3c6;
 }
+/* 진행 막대 + 탐색: 손가락으로 잡기 쉽게 높이는 넉넉히, 보이는 선은 얇게 */
+.ctl-seek {
+  margin: 8px 0 10px;
+}
 .ctl-bar {
-  height: 3px;
-  margin: 12px 0 14px;
-  border-radius: 3px;
+  position: relative;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  cursor: pointer;
+}
+.ctl-track {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 4px;
   background: var(--line);
   overflow: hidden;
+  transition: height 0.2s;
 }
-.ctl-bar i {
+.ctl-bar.drag .ctl-track {
+  height: 8px;
+}
+.ctl-track i {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, #3e63a8, #f7a3c6, #f1ac93);
   transform: scaleX(0);
   transform-origin: left;
+}
+.ctl-thumb {
+  position: absolute;
+  left: calc(var(--p, 0) * 100%);
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  transform: scale(0.75);
+  transition: transform 0.2s;
+}
+.ctl-bar.drag .ctl-thumb {
+  transform: scale(1.15);
+}
+.ctl-time {
+  display: flex;
+  gap: 4px;
+  color: var(--mute);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ctl-time em {
+  margin-left: auto;
+  font-style: normal;
+  color: #f7a3c6;
 }
 .ctl-tr {
   display: flex;
@@ -1994,4 +2039,91 @@ html:has(.ctl) body {
 }
 .ctl-note.warn b {
   font-weight: 500;
+}
+/* 리모컨 3D 시뮬레이션 */
+.ctl-simhead {
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+.ctl-simhead .ctl-sw {
+  min-height: 32px;
+  font-size: 13px;
+}
+.ctl-sim {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #15171d;
+}
+.ctl-sim canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.ctl-sim span {
+  position: absolute;
+  left: 10px;
+  bottom: 7px;
+  font-size: 10px;
+  color: rgba(245, 243, 248, 0.38);
+  pointer-events: none;
+}
+.ctl-cap {
+  margin: 10px 2px 0;
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.5;
+}
+/* 사용량 */
+.ctl-usage .ctl-row {
+  margin-top: 0;
+}
+.ctl-usage .ctl-row button {
+  min-height: 32px;
+  font-size: 13px;
+}
+.ctl-use {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: rgba(245, 243, 248, 0.78);
+}
+.ctl-use b {
+  font-weight: 500;
+  color: var(--ink);
+  font-size: 14px;
+}
+.ctl-use strong {
+  font-weight: 500;
+  color: var(--ink);
+  font-size: 15px;
+}
+.ctl-use .bad {
+  color: #ffb294;
+}
+.ctl-meter {
+  display: block;
+  height: 4px;
+  margin: 4px 0 2px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+.ctl-meter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #7fd1a0, #f1ac93);
+  transform-origin: left;
+}
+.ctl-sub {
+  color: var(--mute);
+  font-size: 12px;
+}
+a.ctl-sub {
+  color: #93a4d8;
+  text-decoration: none;
 }

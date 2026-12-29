@@ -1,6 +1,7 @@
 import Head from "next/head";
 import { useEffect, useRef, useState } from "react";
-import { cleanRoom, joinRoom, newRoom, remoteConfigured } from "@/lib/remote";
+import { cleanRoom, joinRoom, newRoom, remoteConfigured, supabaseUsageUrl } from "@/lib/remote";
+import { CAPTION } from "@/data/captions";
 import LineCard from "@/components/LineCard";
 
 // ───────── 폰 리모컨: /control?room=… ─────────
@@ -106,7 +107,8 @@ function Remote({ room }) {
   const [vol, setVol] = useState(null);       // 슬라이더를 움직이는 동안의 값
   const link = useRef(null);
   const recv = useRef(0);
-  const barRef = useRef(null);
+  const stRef = useRef(null);
+  const [sim, setSim] = useState(true);       // 3D 시뮬레이션 보기 (끄면 배터리를 아낀다)
 
   useEffect(() => {
     let alive = true;
@@ -114,7 +116,7 @@ function Remote({ room }) {
       onStatus: setConn,
       onPeers: (p) => { setPc(p.screen); if (p.screen) link.current?.send("hello"); },
       onMessage: (e, d) => {
-        if (e === "state") { recv.current = performance.now(); setSt(d); }
+        if (e === "state") { recv.current = performance.now(); stRef.current = d; setSt(d); }
         if (e === "line:result") {
           if (d.key) setMsgs((m) => ({ ...m, [d.key]: d.msg }));
           else setMsgs((m) => ({ ...m, _: d.msg }));
@@ -129,19 +131,14 @@ function Remote({ room }) {
   const label = st?.label;
   useEffect(() => { setExtra([]); setMsgs({}); setBusy({}); }, [label]);
 
-  // 진행 막대: 마지막으로 받은 상태에서 흐른 만큼 폰에서 이어 그린다
-  useEffect(() => {
-    let raf = 0;
-    const draw = () => {
-      if (barRef.current && st) {
-        const run = st.playing && !st.paused ? (performance.now() - recv.current) * st.speed : 0;
-        barRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, (st.age + run) / st.dwell))})`;
-      }
-      raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, [st]);
+  // 지금 장면의 경과 시간: 마지막으로 받은 상태에서 흐른 만큼 폰에서 이어 잰다 (멈춤이 아니면 장면은 계속 흐른다)
+  const ageNow = useRef(() => {
+    const x = stRef.current;
+    if (!x) return 0;
+    return x.age + (x.paused || x.seeking ? 0 : (performance.now() - recv.current) * x.speed);
+  }).current;
+  const simScene = useRef(() => ({ i: stRef.current?.i ?? 0, age: ageNow() })).current;
+  const simSpeed = useRef(() => stRef.current?.speed || 1).current;
 
   const send = (e, d) => link.current?.send(e, d);
   const volT = useRef(0);
@@ -190,13 +187,22 @@ function Remote({ room }) {
               {st.status ? <span className="ctl-st">{st.status}</span> : null}
               {st.speaking ? <span className="ctl-say">말하는 중</span> : null}
             </div>
-            <div className="ctl-bar"><i ref={barRef} /></div>
+            <SeekBar getAge={ageNow} dwell={st.dwell} seeking={st.seeking} onSeek={(ms) => send("seek", { ms })} />
             <div className="ctl-tr">
               <button type="button" onClick={() => send("prev")} disabled={pos <= 0} aria-label="이전">◀︎◀︎</button>
               <button type="button" className="ctl-play" onClick={() => send(st.playing ? "pause" : "play")} aria-label={st.playing ? "일시정지" : "재생"}>{st.playing ? "❚❚" : "▶︎"}</button>
               <button type="button" onClick={() => send("next")} disabled={pos >= st.steps.length - 1} aria-label="다음">▶︎▶︎</button>
               <button type="button" className="ctl-again" onClick={() => send("go", { i: st.i })}>이 장면 다시</button>
             </div>
+          </section>
+
+          <section className="ctl-card ctl-simcard">
+            <div className="ctl-row ctl-simhead">
+              <span className="ctl-k">현장 시뮬레이션</span>
+              <button type="button" className={sim ? "ctl-sw on" : "ctl-sw"} aria-pressed={sim} onClick={() => setSim((v) => !v)}>{sim ? "켜짐" : "꺼짐"}</button>
+            </div>
+            {sim ? <RemoteSim getScene={simScene} getSpeed={simSpeed} /> : null}
+            <p className="ctl-cap">{CAPTION[st.label] ?? ""}</p>
           </section>
 
           <section className="ctl-steps">
@@ -206,6 +212,13 @@ function Remote({ room }) {
           </section>
 
           <section className="ctl-card ctl-opts">
+            <div className="ctl-opt">
+              <span className="ctl-k">재생</span>
+              <div className="ctl-seg">
+                <button type="button" aria-pressed={st.mode === "all"} onClick={() => send("mode", { v: "all" })}>전체 이어서</button>
+                <button type="button" aria-pressed={st.mode === "single"} onClick={() => send("mode", { v: "single" })}>한 장면만</button>
+              </div>
+            </div>
             <div className="ctl-opt">
               <span className="ctl-k">속도</span>
               <div className="ctl-seg">
@@ -248,8 +261,100 @@ function Remote({ room }) {
               <button type="button" disabled={!st.edits} onClick={() => send("export")}>PC에서 내보내기</button>
             </div>
           </section>
+
+          <Usage link={link} refreshKey={st.edits} />
         </>
       ) : null}
     </>
+  );
+}
+
+// 진행 막대 + 탐색: 끌거나 눌러서 지금 장면의 그 지점으로 (PC는 그 지점까지 빠르게 감는다)
+function SeekBar({ getAge, dwell, seeking, onSeek }) {
+  const barRef = useRef(null), fillRef = useRef(null), curRef = useRef(null);
+  const [drag, setDragState] = useState(null);   // 끄는 중인 지점(ms)
+  const dragRef = useRef(null);
+  // 짧게 탭하면 누르고 떼는 사이에 화면이 다시 그려지지 않으므로, 지점은 ref에 바로 적는다
+  const setDrag = (v) => { dragRef.current = v; setDragState(v); };
+  useEffect(() => {
+    let raf = 0;
+    const draw = () => {
+      const ms = dragRef.current ?? getAge();
+      const p = Math.min(1, Math.max(0, ms / dwell));
+      if (fillRef.current) fillRef.current.style.transform = `scaleX(${p})`;
+      if (barRef.current) barRef.current.style.setProperty("--p", p.toFixed(4));
+      if (curRef.current) curRef.current.textContent = (Math.min(ms, dwell) / 1000).toFixed(1);
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [dwell, getAge]);
+  const at = (e) => {
+    const r = barRef.current.getBoundingClientRect();
+    return Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dwell);
+  };
+  return (
+    <div className="ctl-seek">
+      <div
+        ref={barRef}
+        className={drag != null ? "ctl-bar drag" : "ctl-bar"}
+        role="slider" aria-label="장면 안에서 이동" aria-valuemin={0} aria-valuemax={Math.round(dwell)}
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(at(e)); }}
+        onPointerMove={(e) => { if (dragRef.current != null) setDrag(at(e)); }}
+        onPointerUp={(e) => { if (dragRef.current != null) { onSeek(at(e)); setTimeout(() => setDrag(null), 250); } }}
+        onPointerCancel={() => setDrag(null)}
+      >
+        <span className="ctl-track"><i ref={fillRef} /></span>
+        <b className="ctl-thumb" />
+      </div>
+      <div className="ctl-time"><span ref={curRef}>0.0</span> / {(dwell / 1000).toFixed(1)}초{seeking ? <em>감는 중…</em> : null}</div>
+    </div>
+  );
+}
+
+// 현장 3D: ?panel과 같은 시뮬레이션을 PC의 장면·시간에 맞춰 폰에서 그린다
+function RemoteSim({ getScene, getSpeed }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    let site = null, alive = true;
+    import("@/lib/siteScene").then(({ mountSiteScene }) => {
+      if (!alive || !ref.current) return;
+      site = mountSiteScene({ canvas: ref.current, getScene, getSpeed });
+      site.setVisible(true);
+    });
+    return () => { alive = false; site?.destroy(); };
+  }, [getScene, getSpeed]);
+  return <div className="ctl-sim"><canvas ref={ref} /><span>끌어서 돌려 보기 · 두 번 눌러 처음 각도</span></div>;
+}
+
+// 남은 사용량: ElevenLabs 크레딧(서버 /api/usage) · Supabase 메시지(이 연결에서 센 수 + 대시보드 링크)
+function Usage({ link, refreshKey }) {
+  const [el, setEl] = useState(null);
+  const [rt, setRt] = useState(null);
+  const load = () => fetch("/api/usage").then((r) => r.json()).then(setEl, () => setEl({ error: "불러오지 못했습니다" }));
+  useEffect(() => { load(); const id = setInterval(load, 60000); return () => clearInterval(id); }, []);
+  useEffect(() => { const id = setTimeout(load, 1500); return () => clearTimeout(id); }, [refreshKey]);
+  useEffect(() => { const tick = () => setRt(link.current?.stats?.() ?? null); tick(); const id = setInterval(tick, 2000); return () => clearInterval(id); }, [link]);
+  const pct = el && !el.error && el.limit ? Math.min(1, el.used / el.limit) : 0;
+  const mins = rt ? Math.max(1, Math.round((Date.now() - rt.since) / 60000)) : 0;
+  return (
+    <section className="ctl-card ctl-usage">
+      <div className="ctl-row"><span className="ctl-k">사용량</span><button type="button" onClick={load}>새로고침</button></div>
+      <div className="ctl-use">
+        <b>ElevenLabs</b>
+        {!el ? <span>불러오는 중…</span> : el.error ? <span className="bad">{el.error}</span> : (
+          <>
+            <span><strong>{el.left.toLocaleString()}</strong> 크레딧 남음 · {el.used.toLocaleString()} / {el.limit.toLocaleString()} 사용{el.tier ? ` · ${el.tier}` : ""}</span>
+            <span className="ctl-meter"><i style={{ transform: `scaleX(${pct})` }} /></span>
+            {el.resetAt ? <span className="ctl-sub">{new Date(el.resetAt).toLocaleDateString("ko-KR", { month: "long", day: "numeric" })}에 다시 채워짐</span> : null}
+          </>
+        )}
+      </div>
+      <div className="ctl-use">
+        <b>Supabase</b>
+        <span>이 리모컨 연결 {mins}분 동안 메시지 {rt ? (rt.recv + rt.sent).toLocaleString() : 0}개 · 무료 한도 월 200만 개</span>
+        <a className="ctl-sub" href={supabaseUsageUrl()} target="_blank" rel="noreferrer">정확한 사용량은 Supabase 대시보드 →</a>
+      </div>
+    </section>
   );
 }
